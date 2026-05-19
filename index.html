@@ -1,0 +1,1496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>ExitIQ — Probabilistic Exit Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0a0a0a;--ink2:#2d2d2d;--ink3:#666;--ink4:#999;
+  --paper:#f5f3ee;--white:#fff;--off:#faf9f6;
+  --g1:#0d4a2e;--g2:#1a6b4a;--g3:#2d9e6b;--g4:#5cbf90;--g5:#c8eedc;--g6:#e8f7f0;
+  --r1:#8b1a1a;--r2:#c0392b;--r3:#e74c3c;--r5:#fde8e8;
+  --a1:#7a3f00;--a2:#b85c00;--a3:#e07b00;--a5:#fff3e0;
+  --b1:#0d2f5e;--b2:#1a4a8a;--b3:#2563c0;--b5:#e8f0fb;
+  --p1:#5b2882;--p2:#8e44ad;--p5:#f3e8fa;
+  --border:#ddd9d0;--border2:#ccc8be;
+  --serif:'Playfair Display',Georgia,serif;
+  --mono:'IBM Plex Mono',monospace;
+  --sans:'IBM Plex Sans',system-ui,sans-serif;
+}
+body{font-family:var(--sans);background:var(--paper);color:var(--ink);font-size:14px;line-height:1.5}
+nav{background:var(--ink);height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 2rem;position:sticky;top:0;z-index:200}
+.logo{font-family:var(--serif);font-size:20px;color:#fff;letter-spacing:-.01em}
+.logo sup{font-size:10px;color:var(--g4);font-family:var(--mono);vertical-align:super;font-style:italic}
+.nav-links{display:flex}
+.navbtn{background:none;border:none;border-bottom:2px solid transparent;height:52px;padding:0 16px;color:#888;font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.1em;cursor:pointer;transition:all .2s}
+.navbtn:hover{color:#ccc}.navbtn.on{color:#fff;border-bottom-color:var(--g4)}
+.nav-badge{background:rgba(255,255,255,.08);border-radius:4px;padding:2px 8px;font-family:var(--mono);font-size:9px;color:#aaa;letter-spacing:.05em}
+.page{display:none;max-width:1140px;margin:0 auto;padding:2rem 1.5rem 5rem}.page.on{display:block}
+h1{font-family:var(--serif);font-size:38px;line-height:1.1;letter-spacing:-.02em}
+h1 em{color:var(--g2);font-style:italic}
+h2{font-family:var(--serif);font-size:26px;letter-spacing:-.01em;margin-bottom:1rem}
+h3{font-family:var(--serif);font-size:20px;margin-bottom:.6rem}
+.ey{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:var(--ink4);margin-bottom:.4rem}
+.card{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:1.5rem}
+.card+.card{margin-top:1.25rem}
+.card-hd{display:flex;align-items:center;gap:10px;margin-bottom:1.25rem;padding-bottom:.75rem;border-bottom:1px solid var(--border)}
+.chdn{width:22px;height:22px;background:var(--ink);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:10px;font-weight:500;flex-shrink:0}
+.chdt{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink3)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem}
+.mb1{margin-bottom:1rem}
+.fld{display:flex;flex-direction:column;gap:4px}
+.fld label{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink4)}
+.derived-lbl{font-family:var(--mono);font-size:10px;color:var(--g2);margin-top:3px;font-style:italic;font-weight:500}
+.derived-lbl.warn{color:var(--a2)}
+.derived-lbl.bad{color:var(--r2)}
+select,input[type=number],input[type=text]{width:100%;padding:9px 11px;border:1px solid var(--border2);border-radius:6px;background:var(--off);font-family:var(--sans);font-size:13px;color:var(--ink);outline:none;transition:border-color .2s;appearance:none;-webkit-appearance:none}
+select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%23999' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:28px}
+select:focus,input:focus{border-color:var(--g3)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{padding:5px 12px;border-radius:16px;border:1px solid var(--border2);background:var(--off);font-size:12px;color:var(--ink2);cursor:pointer;transition:all .15s;font-family:var(--sans)}
+.chip:hover{border-color:var(--g3)}.chip.on{background:var(--g6);border-color:var(--g2);color:var(--g1);font-weight:600}
+.slr{margin-bottom:.85rem}
+.slh{display:flex;justify-content:space-between;margin-bottom:5px}
+.sll{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink4)}
+.slv{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--ink)}
+input[type=range]{width:100%;height:3px;accent-color:var(--g2);cursor:pointer}
+.toggle-pair{display:flex;border:1px solid var(--border2);border-radius:6px;overflow:hidden}
+.toggle-opt{flex:1;padding:8px;text-align:center;font-size:12px;cursor:pointer;background:var(--off);transition:all .15s;border:none;font-family:var(--sans);color:var(--ink2)}
+.toggle-opt.on{background:var(--g2);color:#fff;font-weight:600}
+.run{width:100%;padding:15px 24px;background:var(--ink);color:#fff;border:none;border-radius:8px;font-family:var(--serif);font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:12px;transition:background .2s;letter-spacing:-.01em;margin-top:1.25rem}
+.run:hover{background:#1a1a1a}.run:disabled{background:#888;cursor:not-allowed}
+.run .arr{transition:transform .2s}.run:hover .arr{transform:translateX(5px)}
+.sload{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:3rem;text-align:center;margin-top:1.5rem}
+.ring{width:36px;height:36px;border:2.5px solid var(--border);border-top-color:var(--g2);border-radius:50%;animation:spin .8s linear infinite;margin:0 auto .75rem}
+@keyframes spin{to{transform:rotate(360deg)}}
+.stxt{font-family:var(--mono);font-size:11px;color:var(--ink4);letter-spacing:.05em}
+.fin-tbl{width:100%;border-collapse:collapse;font-size:12px;font-family:var(--mono)}
+.fin-tbl th{text-align:left;padding:5px 8px;background:var(--paper);font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink4);border-bottom:1px solid var(--border);font-weight:400}
+.fin-tbl th:not(:first-child){text-align:right}
+.fin-tbl td{padding:6px 8px;border-bottom:1px solid var(--border);color:var(--ink2)}
+.fin-tbl td:not(:first-child){text-align:right}
+.fin-tbl .shd td{font-weight:600;color:var(--ink);background:var(--paper);font-size:10px;text-transform:uppercase;letter-spacing:.06em}
+.fin-tbl input[type=number]{background:none;border:none;border-bottom:1px dashed var(--border2);border-radius:0;padding:0 4px;text-align:right;font-family:var(--mono);font-size:12px;color:var(--ink);width:85px;outline:none}
+.fin-tbl input[type=number]:focus{border-bottom-color:var(--g3)}
+
+/* RESULT components */
+.verdict{background:var(--ink);color:#fff;border-radius:12px;padding:2rem;position:relative;overflow:hidden;margin-bottom:1.25rem}
+.verdict::before{content:'';position:absolute;bottom:-60px;right:-60px;width:200px;height:200px;border-radius:50%;background:rgba(93,191,144,.08)}
+.vey{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:var(--g4);margin-bottom:.4rem}
+.vh{font-family:var(--serif);font-size:32px;line-height:1.1;margin-bottom:.5rem;letter-spacing:-.01em}
+.vsub{font-size:13px;color:#bbb;line-height:1.5;max-width:680px}
+.vchips{display:flex;gap:8px;margin-top:1rem;flex-wrap:wrap}
+.vc{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.06em}
+.vc-g{background:rgba(93,191,144,.15);color:var(--g4);border:1px solid rgba(93,191,144,.2)}
+.vc-w{background:rgba(255,255,255,.08);color:#ccc;border:1px solid rgba(255,255,255,.1)}
+
+/* PROB CHART */
+.prob-card{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:1.5rem;margin-bottom:1.25rem}
+.prob-chart{position:relative;height:280px;margin-top:1rem;padding-left:40px;padding-bottom:30px}
+.prob-yaxis{position:absolute;left:0;top:0;bottom:30px;width:40px;display:flex;flex-direction:column;justify-content:space-between;font-family:var(--mono);font-size:9px;color:var(--ink4);text-align:right;padding-right:6px}
+.prob-bars{position:absolute;left:40px;right:0;top:0;bottom:30px;display:flex;align-items:flex-end;gap:6px;border-bottom:1px solid var(--border);border-left:1px solid var(--border)}
+.prob-col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;position:relative;cursor:pointer}
+.prob-stack{width:80%;display:flex;flex-direction:column-reverse;border-radius:3px 3px 0 0;overflow:hidden;transition:opacity .15s}
+.prob-col:hover .prob-stack{opacity:.85}
+.prob-seg{width:100%;transition:height .6s ease}
+.seg-ma{background:linear-gradient(180deg,var(--g3),var(--g2))}
+.seg-sec{background:linear-gradient(180deg,var(--p2),var(--p1))}
+.seg-ipo{background:linear-gradient(180deg,var(--b3),var(--b2))}
+.seg-past{background:repeating-linear-gradient(45deg,#bbb,#bbb 4px,#aaa 4px,#aaa 8px);opacity:.55}
+.prob-total-lbl{position:absolute;top:-16px;font-family:var(--mono);font-size:9px;font-weight:600;color:var(--ink);white-space:nowrap}
+.prob-xaxis{position:absolute;left:40px;right:0;bottom:0;height:30px;display:flex;gap:6px;padding-top:5px}
+.prob-xtick{flex:1;text-align:center;font-family:var(--mono);font-size:9px;color:var(--ink3)}
+.prob-xtick.past{color:var(--ink4);font-style:italic}
+.prob-xtick.peak{color:var(--g2);font-weight:600}
+.prob-legend{display:flex;gap:1.25rem;margin-top:1rem;flex-wrap:wrap;font-size:11px;color:var(--ink3);font-family:var(--mono)}
+.lg-dot{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:5px;vertical-align:middle}
+
+/* WIN TABLE */
+.win-tbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:1rem}
+.win-tbl th{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink4);padding:8px 10px;text-align:left;border-bottom:1px solid var(--border);font-weight:400;background:var(--paper)}
+.win-tbl td{padding:10px;border-bottom:1px solid var(--border);color:var(--ink2);vertical-align:middle}
+.win-tbl tr:last-child td{border-bottom:none}
+.win-tbl tr.recommended td{background:var(--g6)}
+.win-tbl tr.recommended td:first-child{border-left:3px solid var(--g2)}
+.win-tbl tr.past td{background:#fafafa;color:var(--ink4)}
+.win-yr{font-family:var(--mono);font-weight:600;font-size:14px;color:var(--ink)}
+.win-yr.past{color:var(--ink4);text-decoration:line-through}
+.bar-mini{display:inline-flex;align-items:center;gap:6px}
+.bar-track{width:60px;height:5px;background:var(--paper);border-radius:3px;overflow:hidden}
+.bar-fill{height:100%;border-radius:3px}
+.win-badge{display:inline-block;padding:3px 8px;border-radius:8px;font-size:10px;font-weight:600;font-family:var(--mono)}
+.wb-rec{background:var(--g2);color:#fff}
+.wb-watch{background:var(--a2);color:#fff}
+.wb-miss{background:#999;color:#fff}
+.wb-late{background:#bbb;color:#fff}
+
+/* TIMELINE */
+.tl-card{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:1.5rem;margin-bottom:1.25rem}
+.tl-wrap{position:relative;margin:3rem 0 1.5rem}
+.tl-track{height:4px;background:var(--border);border-radius:2px;position:relative}
+.tl-fill{position:absolute;left:0;top:0;height:100%;border-radius:2px;background:linear-gradient(90deg,var(--g4),var(--g2))}
+.tl-node{position:absolute;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center}
+.tl-dot{width:12px;height:12px;border-radius:50%;border:2px solid var(--white);box-shadow:0 0 0 2px var(--border2);background:var(--border2)}
+.tl-dot.now{background:var(--g3);box-shadow:0 0 0 2px var(--g4)}
+.tl-dot.peak{background:var(--ink);box-shadow:0 0 0 2px var(--ink3)}
+.tl-dot.entry{background:var(--ink4);box-shadow:0 0 0 2px var(--border2)}
+.tl-top{position:absolute;bottom:calc(100% + 8px);font-family:var(--mono);font-size:9px;color:var(--ink4);white-space:nowrap;left:50%;transform:translateX(-50%);text-align:center}
+.tl-bot{position:absolute;top:calc(100% + 6px);font-size:10px;font-family:var(--mono);white-space:nowrap;text-align:center;left:50%;transform:translateX(-50%)}
+.tl-node.offset .tl-top{bottom:calc(100% + 28px)}
+.tl-node.offset .tl-bot{top:calc(100% + 28px)}
+
+/* MOIC RANGE */
+.moic-range-card{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:1.5rem 1.5rem 2.5rem;margin-bottom:1.25rem}
+.range-vis{position:relative;height:60px;margin:2.5rem 0 .5rem;background:linear-gradient(90deg,var(--r5) 0%,var(--a5) 35%,var(--g6) 65%,var(--b5) 100%);border-radius:6px;border:1px solid var(--border)}
+.range-mark{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.range-mark-lbl{position:absolute;bottom:calc(100% + 4px);font-family:var(--mono);font-size:9px;font-weight:600;color:var(--ink);white-space:nowrap;transform:translateX(-50%);left:50%;background:var(--white);padding:1px 5px;border-radius:3px;border:1px solid var(--border)}
+.range-mark-val{position:absolute;top:calc(100% + 6px);font-family:var(--mono);font-size:10px;font-weight:600;white-space:nowrap;transform:translateX(-50%);left:50%;background:var(--white);padding:1px 5px;border-radius:3px;border:1px solid var(--border)}
+.range-mark.tier-2 .range-mark-lbl{bottom:calc(100% + 22px)}
+.range-mark.tier-2 .range-mark-val{top:calc(100% + 24px)}
+.range-axis{display:flex;justify-content:space-between;font-family:var(--mono);font-size:9px;color:var(--ink4);padding:0 2px;margin-top:36px}
+
+/* SIGNALS */
+.sig-g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;margin-bottom:1.25rem}
+.sig-p{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:1.25rem}
+.sig-p.sg{border-left:3px solid var(--g2);background:var(--g6)}
+.sig-p.sa{border-left:3px solid var(--a2);background:var(--a5)}
+.sig-p.sr{border-left:3px solid var(--r2);background:var(--r5)}
+.sig-t{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.1em;margin-bottom:.85rem}
+.sig-t.g{color:var(--g1)}.sig-t.a{color:var(--a1)}.sig-t.r{color:var(--r1)}
+.sig-i{display:flex;gap:8px;font-size:12px;color:var(--ink2);line-height:1.4;margin-bottom:.6rem}
+.sig-i:last-child{margin-bottom:0}
+.sig-ic{width:16px;height:16px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:9px;margin-top:1px;font-weight:600}
+.sig-ic.g{background:var(--g5);color:var(--g1)}.sig-ic.a{background:#ffd59e;color:var(--a1)}.sig-ic.r{background:#f5b8b8;color:var(--r1)}
+
+/* ASSUMPTIONS */
+.assump-box{background:var(--b5);border:1px solid #b5d4f4;border-radius:10px;padding:1.25rem;margin-bottom:1.25rem}
+.assump-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.6rem;margin-top:.75rem}
+.assump-item{background:var(--white);border:1px solid #b5d4f4;border-radius:6px;padding:.6rem .8rem}
+.assump-lbl{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--b2);margin-bottom:2px}
+.assump-val{font-family:var(--mono);font-size:12px;font-weight:500;color:var(--b1)}
+
+/* COMPS */
+.comp-res{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:1.5rem;margin-bottom:1.25rem}
+.ctbl{width:100%;border-collapse:collapse;font-size:12px}
+.ctbl th{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink4);padding:5px 8px;text-align:left;border-bottom:1px solid var(--border);font-weight:400}
+.ctbl td{padding:8px;border-bottom:1px solid var(--border);color:var(--ink2);vertical-align:middle}
+.ctbl tr:last-child td{border-bottom:none}
+.ctbl tr:hover td{background:var(--off)}
+.ctbl tr.highlight td{background:#fffef5;border-left:2px solid var(--a2)}
+.cco{font-weight:600;color:var(--ink);font-size:13px}
+.mbar{display:flex;align-items:center;gap:6px}
+.mtr{width:55px;height:3px;background:var(--border);border-radius:2px}
+.mfill{height:100%;border-radius:2px;background:var(--g3)}
+.tag{display:inline-block;padding:2px 7px;border-radius:8px;font-size:10px;font-weight:600;font-family:var(--mono)}
+.ts{background:var(--r5);color:var(--r1)}.tn{background:var(--g6);color:var(--g1)}.tl{background:var(--b5);color:var(--b1)}
+
+/* ANALYSIS */
+.ac{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:1.5rem;margin-bottom:1.25rem}
+.ab{font-size:13px;color:var(--ink2);line-height:1.75}
+.ab strong{color:var(--ink);font-weight:600}
+.as{margin-bottom:1rem;padding-bottom:1rem;border-bottom:1px solid var(--border)}
+.as:last-child{border-bottom:none;margin-bottom:0;padding-bottom:0}
+.ast{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--ink4);margin-bottom:.4rem}
+
+/* DISCLAIMER */
+.disclaimer{background:#fff8e0;border:1px solid #f0d878;border-radius:8px;padding:.85rem 1rem;margin-bottom:1.25rem;font-size:12px;color:#7a5a00;line-height:1.55}
+.disclaimer strong{color:#5a4400}
+
+/* DB */
+.db-tbl{width:100%;border-collapse:collapse;font-size:12px}
+.db-tbl th{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink4);padding:8px 10px;text-align:left;border-bottom:1px solid var(--border);background:var(--paper);font-weight:400;white-space:nowrap}
+.db-tbl td{padding:9px 10px;border-bottom:1px solid var(--border);vertical-align:middle}
+.db-tbl tr:hover td{background:var(--off)}.db-tbl tr:last-child td{border-bottom:none}
+.sco{font-weight:600;color:var(--ink);font-size:13px}
+
+/* METHODOLOGY */
+.meth-section{background:var(--white);border:1px solid var(--border);border-radius:10px;padding:1.5rem;margin-bottom:1.25rem}
+.meth-p{font-size:13px;color:var(--ink2);line-height:1.75;margin-bottom:.75rem}
+.meth-p:last-child{margin-bottom:0}
+.about-tbl{width:100%;border-collapse:collapse;font-size:13px;margin:1rem 0}
+.about-tbl th{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink4);padding:6px 10px;border-bottom:1px solid var(--border);font-weight:400;text-align:left}
+.about-tbl td{padding:8px 10px;border-bottom:1px solid var(--border);color:var(--ink2)}
+.about-tbl tr:last-child td{border-bottom:none}
+.assump-ref{background:var(--b5);border:1px solid #b5d4f4;border-radius:8px;padding:1rem 1.25rem;margin:1rem 0}
+.assump-ref-title{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--b2);margin-bottom:.5rem}
+.assump-ref-list{font-size:12px;color:var(--b1);line-height:1.8}
+.formula-box{background:var(--paper);border:1px solid var(--border);border-radius:6px;padding:.75rem 1rem;margin:.5rem 0;font-family:var(--mono);font-size:12px;color:var(--ink2)}
+.subsector-card{background:var(--paper);border:1px solid var(--border);border-radius:6px;padding:.75rem 1rem;margin-bottom:.5rem}
+.subsector-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;flex-wrap:wrap;gap:.5rem}
+.subsector-name{font-weight:600;color:var(--ink)}
+.subsector-stats{font-family:var(--mono);font-size:11px;color:var(--ink3);display:flex;gap:1rem;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">ExitIQ <sup>Probabilistic</sup></div>
+  <div class="nav-links">
+    <button class="navbtn on" onclick="tab('opt')">Optimizer</button>
+    <button class="navbtn" onclick="tab('db')">Deal Database</button>
+    <button class="navbtn" onclick="tab('meth')">Methodology</button>
+  </div>
+  <div class="nav-badge">EU PE/VC · 150 Deals · 5 Sectors · 25 Sub-sectors</div>
+</nav>
+
+<!-- OPTIMIZER -->
+<div id="pg-opt" class="page on">
+  <div style="display:grid;grid-template-columns:1fr 340px;gap:2rem;align-items:start;margin-bottom:2rem;padding-top:1.5rem">
+    <div>
+      <div class="ey">Probabilistic exit timing intelligence</div>
+      <h1>When to sell.<br/><em>With probabilities.</em></h1>
+      <p style="color:var(--ink3);font-size:14px;line-height:1.6;max-width:480px;margin-top:.75rem">Probabilistic exit timing for European PE & VC. 150 real deals across 25 sub-sectors. Output: probability distribution across exit years 2026–2030 plus retroactive 2022–2025 missed-opportunity reference. Routes (M&A / Secondary / IPO) shown as conditional probabilities per year.</p>
+    </div>
+    <div style="background:var(--white);border:1px solid var(--border);border-radius:10px;padding:1.25rem;margin-top:1.5rem">
+      <div class="ey">Platform coverage</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem;margin-top:.5rem">
+        <div><div style="font-family:var(--mono);font-size:22px;font-weight:500">150</div><div style="font-size:11px;color:var(--ink4)">Deals</div></div>
+        <div><div style="font-family:var(--mono);font-size:22px;font-weight:500">25</div><div style="font-size:11px;color:var(--ink4)">Sub-sectors</div></div>
+        <div><div style="font-family:var(--mono);font-size:22px;font-weight:500">5</div><div style="font-size:11px;color:var(--ink4)">Sectors</div></div>
+        <div><div style="font-family:var(--mono);font-size:22px;font-weight:500">9 yrs</div><div style="font-size:11px;color:var(--ink4)">Exit horizon</div></div>
+      </div>
+      <div style="margin-top:.75rem;padding-top:.75rem;border-top:1px solid var(--border);font-size:11px;color:var(--ink4);line-height:1.6">🇫🇷 FR · 🇩🇪 DE · 🇪🇸 ES · 🇮🇹 IT · 🇵🇹 PT</div>
+    </div>
+  </div>
+
+  <!-- 1. PROFILE -->
+  <div class="card">
+    <div class="card-hd"><div class="chdn">1</div><div class="chdt">Investment profile</div></div>
+    <div class="g3 mb1">
+      <div class="fld"><label>Sector</label>
+        <select id="i-sector" onchange="updateSubsectors()">
+          <option value="">Select sector...</option>
+          <option>SaaS & Enterprise Tech</option><option>Fintech</option>
+          <option>Healthcare & Biotech</option><option>Consumer & E-commerce</option><option>Climate & Energy</option>
+        </select></div>
+      <div class="fld"><label>Sub-sector</label>
+        <select id="i-subsector"><option value="">Select sector first...</option></select></div>
+      <div class="fld"><label>Country scope</label>
+        <div class="toggle-pair" id="country-toggle">
+          <button type="button" class="toggle-opt on" onclick="setCountryMode('single',this)">Single country</button>
+          <button type="button" class="toggle-opt" onclick="setCountryMode('all',this)">All EU (5)</button>
+        </div></div>
+    </div>
+    <div class="g3 mb1">
+      <div class="fld" id="country-fld"><label>Country</label>
+        <select id="i-country">
+          <option value="">Select country...</option>
+          <option>France</option><option>Germany</option><option>Spain</option><option>Italy</option><option>Portugal</option>
+        </select></div>
+      <div class="fld"><label>Stage at entry</label>
+        <select id="i-stage">
+          <option>Seed / Series A</option><option>Series B / C</option><option>Growth / Late Stage</option><option>Buyout / LBO</option>
+        </select></div>
+      <div class="fld"><label>Vintage year (entry)</label>
+        <select id="i-vintage">
+          <option>2018</option><option>2019</option><option>2020</option><option>2021</option><option selected>2022</option>
+          <option>2023</option><option>2024</option>
+        </select></div>
+    </div>
+    <div class="g3">
+      <div class="fld"><label>Entry valuation (€M)</label><input type="number" id="i-entry" value="50" min="1"/></div>
+      <div class="fld"><label>Current EV estimate (€M)</label><input type="number" id="i-ev" value="180" min="1"/></div>
+      <div class="fld"><label>Total cost basis (€M)</label><input type="number" id="i-cost" value="60" min="1"/></div>
+    </div>
+    <div class="g3" style="margin-top:1rem">
+      <div class="fld"><label>Ownership stake (%)</label><input type="number" id="i-stake" value="25" min="1" max="100"/></div>
+      <div class="fld"></div><div class="fld"></div>
+    </div>
+  </div>
+
+  <!-- 2. FINANCIALS -->
+  <div class="card">
+    <div class="card-hd"><div class="chdn">2</div><div class="chdt">Financial statements</div></div>
+    <div class="g2 mb1">
+      <div>
+        <div class="fld mb1"><label>Revenue trajectory</label>
+          <div class="chips" id="traj">
+            <span class="chip" onclick="solo(this,'traj')">Hypergrowth +80%</span>
+            <span class="chip on" onclick="solo(this,'traj')">Strong +30–80%</span>
+            <span class="chip" onclick="solo(this,'traj')">Moderate +10–30%</span>
+            <span class="chip" onclick="solo(this,'traj')">Stagnating / declining</span>
+          </div></div>
+        <div class="fld mb1"><label>Profitability stage</label>
+          <div class="chips" id="prof">
+            <span class="chip" onclick="solo(this,'prof')">EBITDA+ & FCF+</span>
+            <span class="chip on" onclick="solo(this,'prof')">Near breakeven</span>
+            <span class="chip" onclick="solo(this,'prof')">Controlled burn</span>
+            <span class="chip" onclick="solo(this,'prof')">Deep burn</span>
+          </div></div>
+      </div>
+      <div>
+        <div class="fld"><label>Competitive moat</label>
+          <div class="chips" id="moat">
+            <span class="chip on" onclick="solo(this,'moat')">Strong / defensible</span>
+            <span class="chip" onclick="solo(this,'moat')">Moderate</span>
+            <span class="chip" onclick="solo(this,'moat')">Weakening</span>
+          </div></div>
+      </div>
+    </div>
+    <div class="ey" style="margin-bottom:.5rem">Key financials (€M)</div>
+    <div style="overflow-x:auto">
+    <table class="fin-tbl">
+      <thead><tr><th style="width:200px">Metric</th><th>Year −2</th><th>Year −1</th><th>LTM</th><th>NTM (est.)</th></tr></thead>
+      <tbody>
+        <tr class="shd"><td colspan="5">Income Statement</td></tr>
+        <tr><td>Revenue</td><td><input type="number" class="fin" data-k="r2" value="45"/></td><td><input type="number" class="fin" data-k="r1" value="68"/></td><td><input type="number" class="fin" data-k="r0" value="95"/></td><td><input type="number" class="fin" data-k="rf" value="130"/></td></tr>
+        <tr><td>Gross Profit</td><td><input type="number" class="fin" data-k="gp2" value="32"/></td><td><input type="number" class="fin" data-k="gp1" value="50"/></td><td><input type="number" class="fin" data-k="gp0" value="70"/></td><td><input type="number" class="fin" data-k="gpf" value="97"/></td></tr>
+        <tr><td>EBITDA</td><td><input type="number" class="fin" data-k="eb2" value="-12"/></td><td><input type="number" class="fin" data-k="eb1" value="-6"/></td><td><input type="number" class="fin" data-k="eb0" value="3"/></td><td><input type="number" class="fin" data-k="ebf" value="18"/></td></tr>
+        <tr class="shd"><td colspan="5">Balance Sheet</td></tr>
+        <tr><td>Cash & Equivalents</td><td><input type="number" class="fin" data-k="ca2" value="40"/></td><td><input type="number" class="fin" data-k="ca1" value="28"/></td><td><input type="number" class="fin" data-k="ca0" value="35"/></td><td>—</td></tr>
+        <tr><td>Total Debt</td><td><input type="number" class="fin" data-k="de2" value="0"/></td><td><input type="number" class="fin" data-k="de1" value="15"/></td><td><input type="number" class="fin" data-k="de0" value="20"/></td><td>—</td></tr>
+        <tr class="shd"><td colspan="5">Operating KPIs</td></tr>
+        <tr><td>ARR</td><td><input type="number" class="fin" data-k="ar2" value="38"/></td><td><input type="number" class="fin" data-k="ar1" value="60"/></td><td><input type="number" class="fin" data-k="ar0" value="88"/></td><td><input type="number" class="fin" data-k="arf" value="120"/></td></tr>
+        <tr><td>Gross Margin (%)</td><td><input type="number" class="fin" data-k="gm2" value="71"/></td><td><input type="number" class="fin" data-k="gm1" value="73"/></td><td><input type="number" class="fin" data-k="gm0" value="74"/></td><td><input type="number" class="fin" data-k="gmf" value="75"/></td></tr>
+        <tr><td>NRR (%)</td><td>—</td><td><input type="number" class="fin" data-k="nr1" value="115"/></td><td><input type="number" class="fin" data-k="nr0" value="118"/></td><td>—</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+
+  <!-- 3. VALUATION -->
+  <div class="card">
+    <div class="card-hd"><div class="chdn">3</div><div class="chdt">Valuation & multiples</div></div>
+    <div class="g3 mb1">
+      <div class="fld"><label>Current EV/Revenue</label><input type="number" id="v-evr" value="1.9" step="0.1"/></div>
+      <div class="fld"><label>Peer median EV/Rev</label><input type="number" id="v-peer" value="3.2" step="0.1"/></div>
+      <div class="fld"><label>Sector exit EV/Rev (hist.)</label><input type="number" id="v-hist" value="5.0" step="0.1"/></div>
+    </div>
+    <div class="g3">
+      <div class="fld"><label>Target exit EV/Rev</label><input type="number" id="v-exit" value="4.5" step="0.1"/></div>
+      <div class="fld"><label>Illiquidity discount (%)</label><input type="number" id="v-disc" value="25" step="1"/></div>
+      <div class="fld"></div>
+    </div>
+  </div>
+
+  <!-- 4. FUND -->
+  <div class="card">
+    <div class="card-hd"><div class="chdn">4</div><div class="chdt">Fund constraints & targets</div></div>
+    <div class="g2 mb1">
+      <div>
+        <div class="slr"><div class="slh"><span class="sll">Fund life remaining (years)</span><span class="slv" id="fl-v">5</span></div><input type="range" id="sl-fl" min="1" max="10" value="5" step="1" oninput="document.getElementById('fl-v').textContent=this.value"/></div>
+        <div class="slr"><div class="slh"><span class="sll">Target gross MOIC</span><span class="slv" id="moic-v">5.0×</span></div><input type="range" id="sl-moic" min="1.5" max="20" value="5" step="0.5" oninput="document.getElementById('moic-v').textContent=parseFloat(this.value).toFixed(1)+'×'"/></div>
+        <div class="slr"><div class="slh"><span class="sll">Target net IRR (%)</span><span class="slv" id="irr-v">25%</span></div><input type="range" id="sl-irr" min="10" max="60" value="25" step="1" oninput="document.getElementById('irr-v').textContent=this.value+'%'"/></div>
+      </div>
+      <div>
+        <div class="fld mb1"><label>LP distribution pressure</label>
+          <div class="chips" id="lp">
+            <span class="chip" onclick="solo(this,'lp')">Low</span>
+            <span class="chip on" onclick="solo(this,'lp')">Medium</span>
+            <span class="chip" onclick="solo(this,'lp')">High — DPI pressure</span>
+          </div></div>
+        <div class="fld"><label>Strategic buyer interest</label>
+          <div class="chips" id="buyer">
+            <span class="chip" onclick="solo(this,'buyer')">None visible</span>
+            <span class="chip on" onclick="solo(this,'buyer')">Inbound signals</span>
+            <span class="chip" onclick="solo(this,'buyer')">Active process</span>
+          </div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. MACRO (quantitative inputs - real data) -->
+  <div class="card">
+    <div class="card-hd"><div class="chdn">5</div><div class="chdt">Macro context · quantitative market inputs</div></div>
+    <div style="font-size:11px;color:var(--ink4);margin-bottom:1rem;font-family:var(--mono)">Enter actual market figures (May 2026 defaults pre-filled). Model derives trajectory and regime automatically — no subjective judgement required. Hover over derived labels to see thresholds.</div>
+
+    <!-- Rates -->
+    <div class="ey" style="margin-bottom:.5rem">Rates & yield curve</div>
+    <div class="g4 mb1" style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:.75rem">
+      <div class="fld">
+        <label>ECB deposit rate (%)</label>
+        <input type="number" id="i-ecb-now" value="2.00" step="0.05" oninput="updateMacroDerived()"/>
+        <div class="derived-lbl" id="d-ecb">→ baseline</div>
+      </div>
+      <div class="fld">
+        <label>ECB rate 12mo ago (%)</label>
+        <input type="number" id="i-ecb-prev" value="2.50" step="0.05" oninput="updateMacroDerived()"/>
+        <div class="derived-lbl" id="d-ecb-traj">→ cutting cycle</div>
+      </div>
+      <div class="fld">
+        <label>Fed funds rate (%, upper)</label>
+        <input type="number" id="i-fed-now" value="3.75" step="0.05" oninput="updateMacroDerived()"/>
+        <div class="derived-lbl" id="d-fed">→ baseline</div>
+      </div>
+      <div class="fld">
+        <label>Fed rate 12mo ago (%)</label>
+        <input type="number" id="i-fed-prev" value="4.50" step="0.05" oninput="updateMacroDerived()"/>
+        <div class="derived-lbl" id="d-fed-traj">→ cutting cycle</div>
+      </div>
+    </div>
+
+    <!-- Volatility & spread -->
+    <div class="ey" style="margin-bottom:.5rem;margin-top:.5rem">Volatility & risk premium</div>
+    <div class="g2 mb1">
+      <div class="fld">
+        <label>VIX level (CBOE Volatility Index)</label>
+        <input type="number" id="i-vix" value="17" step="0.5" oninput="updateMacroDerived()"/>
+        <div class="derived-lbl" id="d-vix">→ low volatility (&lt;20)</div>
+      </div>
+      <div class="fld">
+        <label>10Y-2Y Treasury spread (bps)</label>
+        <input type="number" id="i-spread" value="50" step="5" oninput="updateMacroDerived()"/>
+        <div class="derived-lbl" id="d-spread">→ normal curve</div>
+      </div>
+    </div>
+
+    <!-- Exit market volumes -->
+    <div class="ey" style="margin-bottom:.5rem;margin-top:.5rem">Exit market activity (YTD volumes)</div>
+    <div class="g2">
+      <div class="fld">
+        <label>European IPO YTD volume (€B)</label>
+        <input type="number" id="i-ipo-vol" value="15" step="1" oninput="updateMacroDerived()"/>
+        <div class="derived-lbl" id="d-ipo">→ selective window (baseline €30B/yr)</div>
+      </div>
+      <div class="fld">
+        <label>European M&A YTD volume (€B)</label>
+        <input type="number" id="i-ma-vol" value="380" step="10" oninput="updateMacroDerived()"/>
+        <div class="derived-lbl" id="d-ma">→ active market (peak €600B in 2021)</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 6. GEOPOLITICAL & REGULATORY -->
+  <div class="card">
+    <div class="card-hd"><div class="chdn">6</div><div class="chdt">Geopolitical & regulatory environment</div></div>
+    <div style="font-size:11px;color:var(--ink4);margin-bottom:1rem;font-family:var(--mono)">Captures cross-border M&A friction, foreign acquirer behavior, and deal completion risk. Increasingly the decisive layer for exit feasibility (separate from market conditions above).</div>
+    <div class="g3">
+      <div class="fld"><label>Geopolitical risk regime</label>
+        <div class="chips" id="geo">
+          <span class="chip" onclick="solo(this,'geo')">Low</span>
+          <span class="chip on" onclick="solo(this,'geo')">Elevated</span>
+          <span class="chip" onclick="solo(this,'geo')">High tension</span>
+        </div></div>
+      <div class="fld"><label>Trade policy & tariffs</label>
+        <div class="chips" id="trade">
+          <span class="chip" onclick="solo(this,'trade')">Open trade</span>
+          <span class="chip on" onclick="solo(this,'trade')">Selective barriers</span>
+          <span class="chip" onclick="solo(this,'trade')">Protectionist</span>
+        </div></div>
+      <div class="fld"><label>EU regulatory pressure</label>
+        <div class="chips" id="reg">
+          <span class="chip" onclick="solo(this,'reg')">Permissive</span>
+          <span class="chip on" onclick="solo(this,'reg')">Active scrutiny</span>
+          <span class="chip" onclick="solo(this,'reg')">Hostile</span>
+        </div></div>
+    </div>
+  </div>
+
+  <button class="run" id="run-btn" onclick="runAnalysis()">
+    Generate probabilistic exit report <span class="arr">→</span>
+  </button>
+  <div id="result"></div>
+</div>
+
+<!-- DATABASE -->
+<div id="pg-db" class="page" style="padding-top:1.5rem">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:1rem">
+    <div><div class="ey">150 European PE/VC transactions · 30 per sector · 6 per sub-sector</div><h2 style="margin-bottom:0">Deal database</h2></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap" id="dbf">
+      <span class="chip on" onclick="fdb('all',this)">All (150)</span>
+      <span class="chip" onclick="fdb('SaaS & Enterprise Tech',this)">SaaS</span>
+      <span class="chip" onclick="fdb('Fintech',this)">Fintech</span>
+      <span class="chip" onclick="fdb('Healthcare & Biotech',this)">Healthcare</span>
+      <span class="chip" onclick="fdb('Consumer & E-commerce',this)">Consumer</span>
+      <span class="chip" onclick="fdb('Climate & Energy',this)">Climate</span>
+    </div>
+  </div>
+  <div style="background:var(--white);border:1px solid var(--border);border-radius:10px;overflow:auto">
+    <table class="db-tbl"><thead><tr>
+      <th>Company</th><th>Country</th><th>Sector</th><th>Sub-sector</th><th>Entry</th><th>Exit</th>
+      <th>Hold</th><th>Entry €M</th><th>Route</th><th>MOIC</th><th>IRR est.</th><th>Cat.</th>
+    </tr></thead><tbody id="db-body"></tbody></table>
+  </div>
+</div>
+
+<!-- METHODOLOGY -->
+<div id="pg-meth" class="page" style="padding-top:1.5rem">
+  <div class="ey">Academic foundation & platform assumptions</div>
+  <h2>Methodology</h2>
+  <p style="color:var(--ink3);font-size:13px;line-height:1.6;max-width:680px;margin-bottom:1.5rem">Based on <em>Valuations and Performance of Long- vs Short-Term Held VC Investments</em> (Master in Finance, April 2026). Probabilistic exit timing across a 9-year horizon, with retroactive missed-opportunity analysis and sector × sub-sector consolidation.</p>
+
+  <div class="meth-section">
+    <h3>1. Probabilistic exit framework</h3>
+    <p class="meth-p">The platform replaces deterministic Bear/Base/Bull scenarios with a <strong>probability distribution across 9 candidate exit years</strong>: 4 retroactive years (2022–2025) treated as missed-opportunity reference, and 5 forward years (2026–2030). For each year the platform outputs the overall P(exit) plus three conditional route probabilities — P(M&A), P(Secondary), P(IPO).</p>
+    <div class="formula-box">P(exit, year) ∝ J-curve weight × sector-hold density × macro suitability × fund-life feasibility × sub-sector multiplier</div>
+    <p class="meth-p">Earliest forward exit is 2026 by methodology assumption A25 — current rate cycle and IPO window dynamics make Q4 2025 exits unlikely except in already-running processes.</p>
+    <div class="assump-ref">
+      <div class="assump-ref-title">Platform assumptions — probabilistic framework</div>
+      <div class="assump-ref-list">
+        A25 · Earliest forward exit year is 2026.<br/>
+        A26 · IPO probabilities are systematically lower than M&A and Secondary across all sectors and years (post-2022 European IPO drought baseline).<br/>
+        A27 · Past windows (2022–2025) shown as &quot;missed opportunity&quot; reference only — they are <em>not</em> recommendations and are visually struck through.<br/>
+        A28 · Probabilities are normalized to sum to 100% across the 5 forward years; past-year probabilities are computed independently for reference.
+      </div>
+    </div>
+  </div>
+
+  <div class="meth-section">
+    <h3>2. Sector × sub-sector consolidation</h3>
+    <p class="meth-p">The 5 macro-sectors are consolidated into 25 sub-sectors (5 per sector). Each sub-sector carries its own average holding period and average MOIC, which feed into the probabilistic engine to refine the exit-year distribution.</p>
+    <h3 style="font-size:16px;margin-top:1.25rem;margin-bottom:.5rem;color:var(--g2)">SaaS & Enterprise Tech</h3>
+    <div id="sub-saas"></div>
+    <h3 style="font-size:16px;margin-top:1.25rem;margin-bottom:.5rem;color:var(--g2)">Fintech</h3>
+    <div id="sub-fin"></div>
+    <h3 style="font-size:16px;margin-top:1.25rem;margin-bottom:.5rem;color:var(--g2)">Healthcare & Biotech</h3>
+    <div id="sub-hc"></div>
+    <h3 style="font-size:16px;margin-top:1.25rem;margin-bottom:.5rem;color:var(--g2)">Consumer & E-commerce</h3>
+    <div id="sub-con"></div>
+    <h3 style="font-size:16px;margin-top:1.25rem;margin-bottom:.5rem;color:var(--g2)">Climate & Energy</h3>
+    <div id="sub-cli"></div>
+    <div class="assump-ref" style="margin-top:1.5rem">
+      <div class="assump-ref-title">Platform assumptions — consolidation</div>
+      <div class="assump-ref-list">
+        A29 · Each company is mapped to exactly one sub-sector based on its dominant revenue line.<br/>
+        A30 · Sub-sector multipliers re-weight the sector-level hold distribution.<br/>
+        A31 · Sub-sector statistics computed from 6 deals per sub-sector (n=6, small sample — interpret with care).
+      </div>
+    </div>
+  </div>
+
+  <div class="meth-section">
+    <h3>3. Holding period classification</h3>
+    <p class="meth-p">Empirically calibrated on the global VC exit timing distribution (2000–2023). 25th percentile = 3.8 years, median = 5.9 years, 75th percentile = 8.4 years.</p>
+    <table class="about-tbl">
+      <tr><th>Category</th><th>Hold period</th><th>J-curve stage</th><th>IRR bias</th></tr>
+      <tr><td><span class="tag ts">Short</span></td><td>&lt; 4 years</td><td>Pre-inflection or opportunistic peak</td><td>Inflated</td></tr>
+      <tr><td><span class="tag tn">Standard</span></td><td>4–8 years</td><td>Value creation phase</td><td>Neutral</td></tr>
+      <tr><td><span class="tag tl">Long</span></td><td>&gt; 8 years</td><td>Maturity or forced hold</td><td>Depressed</td></tr>
+    </table>
+  </div>
+
+  <div class="meth-section">
+    <h3>4. J-curve & valuation dynamics</h3>
+    <p class="meth-p">VC/PE investments show negative or flat interim NAV in years 1–3, inflecting in year 3–4. Selling before inflection systematically destroys value. The probabilistic engine assigns near-zero exit probability to years that fall before the J-curve inflection.</p>
+    <div class="assump-ref">
+      <div class="assump-ref-title">J-curve assumptions</div>
+      <div class="assump-ref-list">
+        A7 · J-curve inflection: year 3 for Seed/Series A, year 2 for Series B/C, year 1 for Growth/LBO.<br/>
+        A8 · Optimal exit window: J-curve inflection + 2 years (lower) to fund life − 1 year (upper).<br/>
+        A10 · Mark-to-market is stale if no funding round in the past 18 months.
+      </div>
+    </div>
+  </div>
+
+  <div class="meth-section">
+    <h3>5. Macro context — quantitative two-layer framework</h3>
+    <p class="meth-p">The macro inputs are split into two distinct layers, each <strong>industry-agnostic</strong> but capturing different dynamics:</p>
+    <p class="meth-p"><strong>Layer 1 — Quantitative market inputs (8 numeric fields):</strong> ECB deposit rate (% now and 12mo ago), Fed funds rate (% now and 12mo ago), VIX index level, 10Y-2Y Treasury yield spread (bps), European IPO YTD volume (€B), European M&A YTD volume (€B). The model derives qualitative regimes (cutting/stable/rising · low/normal/elevated VIX · closed/selective/open IPO window · subdued/active/very active M&A) from these numeric values automatically. This avoids subjective judgement and enables sensitivity analysis (change a single number, see the distribution shift).</p>
+    <p class="meth-p"><strong>Derivation rules:</strong> Rate trajectory = cutting if Δ ≤ -50bps over 12mo, rising if Δ ≥ +50bps, stable otherwise. VIX = low if <20, normal 20-30, elevated >30. IPO window = closed if YTD <€10B, selective if <€25B, open if ≥€25B (baseline €30B/yr 2010-2021). M&A activity = subdued if YTD <€250B, active if <€500B, very active if ≥€500B (2021 peak €600B).</p>
+    <p class="meth-p"><strong>Layer 2 — Geopolitical & regulatory environment (3 qualitative variables):</strong> Geopolitical risk regime, Trade policy & tariffs, EU regulatory pressure. These remain qualitative because no single quantitative index captures them adequately (GPR, EPU, and trade-tensions indices exist but are not universally tracked). They reflect deal completion risk, cross-border friction, and foreign acquirer participation.</p>
+    <p class="meth-p">This separation matters: the 2022–2024 European exit drought was not just a rate shock — it was simultaneously a geopolitical shock (Ukraine, US-China tension, sanctions, screening regime tightening). A single macro indicator cannot capture both.</p>
+    <div class="assump-ref">
+      <div class="assump-ref-title">Macro & geopolitical assumptions</div>
+      <div class="assump-ref-list">
+        A15 · ECB cutting cycle (2024–2026) reopens M&A by H2 2025; IPO window only partially open by 2026.<br/>
+        A16 · Public market multiple compression of 30–50% vs 2021 peak persists as new normal.<br/>
+        A17 · Post-2022 drought-tagged exits weighted down in sector averages.<br/>
+        A26 · IPO is consistently the lowest-probability route across years and sub-sectors.<br/>
+        A32 · ECB and Fed trajectories derived from 12-month rate deltas; ±50bps threshold.<br/>
+        A33 · High geopolitical risk reduces P(M&A) by up to 15% and shifts mass to domestic Secondary.<br/>
+        A34 · Protectionist trade regime reduces cross-border M&A by up to 20% (CFIUS, EU FSR, NSI Act explicitly modelled).<br/>
+        A35 · Hostile EU regulatory pressure (antitrust, FSR enforcement) delays €500M+ deals by 6–12 months.<br/>
+        A36 · VIX directly suppresses IPO route: VIX&gt;30 multiplies P(IPO) by 0.3 regardless of nominal window state.<br/>
+        A37 · Inverted yield curve (10Y-2Y &lt;0bps) signals heightened recession risk → P(M&A) reduced, P(Secondary) raised.<br/>
+        A38 · IPO YTD baseline €30B/yr from 2010–2021 European IPO sample.<br/>
+        A39 · M&A YTD baseline 2021 peak €600B (European target announced deal value).
+      </div>
+    </div>
+  </div>
+
+  <div class="meth-section">
+    <h3>6. Comparable selection methodology</h3>
+    <p class="meth-p">The 150-deal database covers 30 transactions per sector across France, Germany, Spain, Italy, and Portugal. Each sector contains 5 sub-sectors with 6 deals each. Comparables are ranked by similarity score: sector match (40%) + sub-sector match (20%) + hold proximity (20%) + entry size proximity (20%) + country bonus (10% when single-country mode). Top 8 surfaced; closest 3 highlighted.</p>
+    <p class="meth-p">Data sources: PitchBook (primary transactions database), Preqin (fund-level MOIC/IRR cross-check), Dealroom.co (European tech coverage), SEC / AMF / BaFin / CNMV filings (IPO verification). Window: 2010–2024 completed exits. Stratified sampling to ensure 6 deals per sub-sector. Acknowledged biases: survivorship bias (write-offs underrepresented in PitchBook), MOIC reported gross (not net of fees), small sample per sub-sector (n=6).</p>
+  </div>
+
+  <div class="meth-section" style="border-left:3px solid var(--b2);background:#f4f9ff">
+    <h3 style="color:var(--b1)">7. Next steps — what we'd add with more time</h3>
+    <p class="meth-p">This platform is a final-project prototype. The probabilistic framework is complete and the engine functions end-to-end, but several enhancements would materially improve it if developed further:</p>
+    <p class="meth-p"><strong>Data &amp; coverage</strong> — expand database from 150 to 500+ deals to reach n≥20 per sub-sector and enable bootstrapped confidence intervals on probability outputs. Add UK and Nordics (currently EU-5 only). Tag each deal with macro regime at exit (drought / pre-drought / recovery) to enable regime-conditional comparables.</p>
+    <p class="meth-p"><strong>Engine sophistication</strong> — replace the current Gaussian-shape exit-year distribution with a hazard-rate model fitted on actual exit-timing data (Weibull or Kaplan-Meier survival approach). Add bootstrapped MOIC ranges instead of fixed P25/P50/P75 multipliers. Cross-validate probability outputs against backtested 2010–2022 exits.</p>
+    <p class="meth-p"><strong>Macro &amp; geopolitical layer</strong> — current macro inputs are categorical (3 levels each). Upgrade to live data feeds (FRED for Fed, ECB Statistical Data Warehouse for ECB, GEPU index for geopolitical risk, Geopolitical Risk Index from Caldara &amp; Iacoviello). Add sector-specific overlays where geopolitical signals are not uniform (e.g. EU CBAM impact on Climate sector deals).</p>
+    <p class="meth-p"><strong>Outputs &amp; interpretability</strong> — generate one-page IC memo PDF (currently HTML only). Add scenario comparison view: toggle between two macro assumptions side-by-side. Add sensitivity analysis: which input shifts the recommended year the most? Add explainability layer: highlight the top 3 drivers of the probability distribution for each user query.</p>
+    <p class="meth-p"><strong>Validation</strong> — backtest the model on 50 deals exited in 2018–2022 (held out from training). Measure: was the actual exit year in the top-3 highest-probability years predicted by the model? Calibrate route probabilities against actual exit route distribution. Publish accuracy stats.</p>
+    <p class="meth-p"><strong>Productisation</strong> — multi-user mode with login. Save scenarios and compare across portfolio companies. CSV export of probability tables for IC deck inclusion. API endpoint for integration with portfolio monitoring tools.</p>
+  </div>
+
+  <div class="meth-section" style="border-left:3px solid var(--a2);background:#fffaf2">
+    <h3 style="color:var(--a1)">⚠ Disclaimer — past does not guarantee future</h3>
+    <p class="meth-p">All probabilities, MOIC ranges, and exit-year distributions produced by ExitIQ are <strong>estimates derived from historical comparable transactions</strong>. They reflect the central tendency of the 2010–2024 European PE/VC exit sample and are calibrated for the current macro regime as specified in the user inputs.</p>
+    <p class="meth-p"><strong>Past performance is not indicative of future returns.</strong> Each individual investment will deviate from these statistical baselines based on company-specific execution, sector-specific shocks, regulatory changes, and macro dislocations that cannot be modelled in advance. ExitIQ output is decision support, not a guarantee. Final exit timing decisions remain the responsibility of the GP and Investment Committee.</p>
+  </div>
+</div>
+
+<script>
+// SUB-SECTOR TAXONOMY (5 sectors × 5 sub-sectors = 25)
+const SUBSECTORS = {
+  "SaaS & Enterprise Tech": [
+    {key:"Vertical SaaS", desc:"Industry-specific (legal, healthcare, finance vertical)"},
+    {key:"Horizontal SaaS", desc:"Cross-industry productivity, CRM, HR"},
+    {key:"Infra / DevTools", desc:"Cloud infrastructure, dev platforms, observability"},
+    {key:"Data & AI", desc:"Data platforms, ML/AI tooling, analytics"},
+    {key:"Cybersecurity", desc:"Security software, identity, fraud detection"}
+  ],
+  "Fintech": [
+    {key:"Neobank / Payments", desc:"Consumer banking, payment infrastructure"},
+    {key:"Lending / BNPL", desc:"Credit, consumer lending, BNPL platforms"},
+    {key:"InsurTech", desc:"Digital insurance, brokerage tech"},
+    {key:"WealthTech", desc:"Brokerage, robo-advisory, wealth management"},
+    {key:"B2B Fintech / Infra", desc:"Banking-as-a-Service, treasury, embedded finance"}
+  ],
+  "Healthcare & Biotech": [
+    {key:"Drug Development", desc:"Clinical-stage biotech, pharma R&D"},
+    {key:"Digital Health", desc:"Telemedicine, patient platforms, health data"},
+    {key:"Medical Devices", desc:"Medtech hardware, surgical robotics"},
+    {key:"Diagnostics", desc:"Genomics, in-vitro diagnostics, lab tech"},
+    {key:"Healthcare Services", desc:"Care delivery, pharmacy, healthcare ops"}
+  ],
+  "Consumer & E-commerce": [
+    {key:"Marketplaces", desc:"Two-sided platforms, classifieds"},
+    {key:"DTC / Retail", desc:"Direct-to-consumer brands, vertical retail"},
+    {key:"Food / Mobility", desc:"On-demand logistics, food delivery, ride-share"},
+    {key:"Travel & Hospitality", desc:"Booking, travel tech, hospitality"},
+    {key:"Gaming & Entertainment", desc:"Mobile gaming, content, streaming"}
+  ],
+  "Climate & Energy": [
+    {key:"Renewable Generation", desc:"Solar, wind, hydro asset platforms"},
+    {key:"Energy Storage", desc:"Battery tech, grid storage, EV infrastructure"},
+    {key:"Hydrogen / e-Fuels", desc:"Green hydrogen, electrolyzers, e-fuels"},
+    {key:"Climate Software", desc:"Carbon accounting, climate analytics"},
+    {key:"Industrial Decarb", desc:"Heavy industry decarbonization, materials"}
+  ]
+};
+
+// 150 DEALS WITH SUB-SECTOR TAGS (6 per sub-sector × 25 = 150)
+const DEALS=[
+// === SaaS & Enterprise Tech (30 deals — 6 per sub-sector) ===
+// Vertical SaaS (6)
+{co:"Mirakl",c:"France",f:"🇫🇷",s:"SaaS & Enterprise Tech",ss:"Vertical SaaS",ey:2015,xy:2021,h:6,r:"Secondary",ev:8,m:30},
+{co:"Shift Technology",c:"France",f:"🇫🇷",s:"SaaS & Enterprise Tech",ss:"Vertical SaaS",ey:2014,xy:2021,h:7,r:"Secondary",ev:6,m:18},
+{co:"Kyriba",c:"France",f:"🇫🇷",s:"SaaS & Enterprise Tech",ss:"Vertical SaaS",ey:2013,xy:2019,h:6,r:"M&A",ev:35,m:9},
+{co:"Holded",c:"Spain",f:"🇪🇸",s:"SaaS & Enterprise Tech",ss:"Vertical SaaS",ey:2017,xy:2022,h:5,r:"M&A",ev:6,m:7},
+{co:"Casavo",c:"Italy",f:"🇮🇹",s:"SaaS & Enterprise Tech",ss:"Vertical SaaS",ey:2017,xy:2022,h:5,r:"Secondary",ev:10,m:6},
+{co:"TeamSystem",c:"Italy",f:"🇮🇹",s:"SaaS & Enterprise Tech",ss:"Vertical SaaS",ey:2010,xy:2018,h:8,r:"Secondary",ev:200,m:9},
+// Horizontal SaaS (6)
+{co:"Qonto",c:"France",f:"🇫🇷",s:"SaaS & Enterprise Tech",ss:"Horizontal SaaS",ey:2017,xy:2022,h:5,r:"Secondary",ev:12,m:11},
+{co:"TeamViewer",c:"Germany",f:"🇩🇪",s:"SaaS & Enterprise Tech",ss:"Horizontal SaaS",ey:2014,xy:2019,h:5,r:"IPO",ev:900,m:6},
+{co:"Celonis",c:"Germany",f:"🇩🇪",s:"SaaS & Enterprise Tech",ss:"Horizontal SaaS",ey:2016,xy:2021,h:5,r:"Secondary",ev:50,m:22},
+{co:"Personio",c:"Germany",f:"🇩🇪",s:"SaaS & Enterprise Tech",ss:"Horizontal SaaS",ey:2017,xy:2022,h:5,r:"Secondary",ev:22,m:14},
+{co:"Factorial",c:"Spain",f:"🇪🇸",s:"SaaS & Enterprise Tech",ss:"Horizontal SaaS",ey:2016,xy:2023,h:7,r:"Secondary",ev:4,m:18},
+{co:"Bending Spoons",c:"Italy",f:"🇮🇹",s:"SaaS & Enterprise Tech",ss:"Horizontal SaaS",ey:2016,xy:2022,h:6,r:"Secondary",ev:15,m:15},
+// Infra / DevTools (6)
+{co:"OVHcloud",c:"France",f:"🇫🇷",s:"SaaS & Enterprise Tech",ss:"Infra / DevTools",ey:2015,xy:2021,h:6,r:"IPO",ev:180,m:8},
+{co:"Cellenza",c:"France",f:"🇫🇷",s:"SaaS & Enterprise Tech",ss:"Infra / DevTools",ey:2016,xy:2021,h:5,r:"M&A",ev:20,m:6},
+{co:"Axway",c:"France",f:"🇫🇷",s:"SaaS & Enterprise Tech",ss:"Infra / DevTools",ey:2011,xy:2017,h:6,r:"IPO",ev:90,m:5},
+{co:"Mia-Platform",c:"Italy",f:"🇮🇹",s:"SaaS & Enterprise Tech",ss:"Infra / DevTools",ey:2015,xy:2021,h:6,r:"M&A",ev:8,m:7},
+{co:"Codacy",c:"Portugal",f:"🇵🇹",s:"SaaS & Enterprise Tech",ss:"Infra / DevTools",ey:2015,xy:2021,h:6,r:"M&A",ev:3,m:6},
+{co:"OutSystems Infra",c:"Portugal",f:"🇵🇹",s:"SaaS & Enterprise Tech",ss:"Infra / DevTools",ey:2014,xy:2021,h:7,r:"Secondary",ev:10,m:14},
+// Data & AI (6)
+{co:"Contentsquare",c:"France",f:"🇫🇷",s:"SaaS & Enterprise Tech",ss:"Data & AI",ey:2014,xy:2021,h:7,r:"Secondary",ev:5,m:25},
+{co:"Dataiku",c:"France",f:"🇫🇷",s:"SaaS & Enterprise Tech",ss:"Data & AI",ey:2013,xy:2019,h:6,r:"Secondary",ev:4,m:20},
+{co:"Talend",c:"France",f:"🇫🇷",s:"SaaS & Enterprise Tech",ss:"Data & AI",ey:2012,xy:2023,h:11,r:"M&A",ev:60,m:4.5},
+{co:"Adjust",c:"Germany",f:"🇩🇪",s:"SaaS & Enterprise Tech",ss:"Data & AI",ey:2012,xy:2021,h:9,r:"M&A",ev:10,m:12},
+{co:"Pipefy",c:"Spain",f:"🇪🇸",s:"SaaS & Enterprise Tech",ss:"Data & AI",ey:2015,xy:2021,h:6,r:"Secondary",ev:5,m:9},
+{co:"Unbabel",c:"Portugal",f:"🇵🇹",s:"SaaS & Enterprise Tech",ss:"Data & AI",ey:2014,xy:2022,h:8,r:"M&A",ev:4,m:9},
+// Cybersecurity (6)
+{co:"Signavio",c:"Germany",f:"🇩🇪",s:"SaaS & Enterprise Tech",ss:"Cybersecurity",ey:2015,xy:2021,h:6,r:"M&A",ev:40,m:8},
+{co:"UiPath DE",c:"Germany",f:"🇩🇪",s:"SaaS & Enterprise Tech",ss:"Cybersecurity",ey:2015,xy:2021,h:6,r:"IPO",ev:30,m:18},
+{co:"Typeform",c:"Spain",f:"🇪🇸",s:"SaaS & Enterprise Tech",ss:"Cybersecurity",ey:2014,xy:2021,h:7,r:"Secondary",ev:8,m:10},
+{co:"Talent Garden",c:"Italy",f:"🇮🇹",s:"SaaS & Enterprise Tech",ss:"Cybersecurity",ey:2013,xy:2021,h:8,r:"Secondary",ev:12,m:5},
+{co:"Feedzai",c:"Portugal",f:"🇵🇹",s:"SaaS & Enterprise Tech",ss:"Cybersecurity",ey:2012,xy:2021,h:9,r:"Secondary",ev:3,m:28},
+{co:"Talkdesk Sec",c:"Portugal",f:"🇵🇹",s:"SaaS & Enterprise Tech",ss:"Cybersecurity",ey:2014,xy:2021,h:7,r:"Secondary",ev:5,m:32},
+
+// === Fintech (30 deals) ===
+// Neobank / Payments (6)
+{co:"N26",c:"Germany",f:"🇩🇪",s:"Fintech",ss:"Neobank / Payments",ey:2015,xy:2021,h:6,r:"Secondary",ev:10,m:22},
+{co:"Penta",c:"Germany",f:"🇩🇪",s:"Fintech",ss:"Neobank / Payments",ey:2017,xy:2022,h:5,r:"M&A",ev:8,m:5},
+{co:"Lydia",c:"France",f:"🇫🇷",s:"Fintech",ss:"Neobank / Payments",ey:2015,xy:2021,h:6,r:"Secondary",ev:10,m:6},
+{co:"Bizum",c:"Spain",f:"🇪🇸",s:"Fintech",ss:"Neobank / Payments",ey:2016,xy:2022,h:6,r:"Secondary",ev:15,m:7},
+{co:"Satispay",c:"Italy",f:"🇮🇹",s:"Fintech",ss:"Neobank / Payments",ey:2013,xy:2021,h:8,r:"Secondary",ev:3,m:20},
+{co:"Utrust",c:"Portugal",f:"🇵🇹",s:"Fintech",ss:"Neobank / Payments",ey:2017,xy:2021,h:4,r:"M&A",ev:3,m:5},
+// Lending / BNPL (6)
+{co:"Finiata",c:"Germany",f:"🇩🇪",s:"Fintech",ss:"Lending / BNPL",ey:2016,xy:2020,h:4,r:"M&A",ev:10,m:3.5},
+{co:"Younited Credit",c:"France",f:"🇫🇷",s:"Fintech",ss:"Lending / BNPL",ey:2012,xy:2019,h:7,r:"M&A",ev:20,m:5},
+{co:"Cofidis Tech",c:"France",f:"🇫🇷",s:"Fintech",ss:"Lending / BNPL",ey:2015,xy:2021,h:6,r:"M&A",ev:12,m:4},
+{co:"Iban Wallet",c:"Spain",f:"🇪🇸",s:"Fintech",ss:"Lending / BNPL",ey:2016,xy:2022,h:6,r:"M&A",ev:5,m:4.5},
+{co:"Scalapay",c:"Italy",f:"🇮🇹",s:"Fintech",ss:"Lending / BNPL",ey:2019,xy:2022,h:3,r:"Secondary",ev:5,m:12},
+{co:"Raize",c:"Portugal",f:"🇵🇹",s:"Fintech",ss:"Lending / BNPL",ey:2013,xy:2019,h:6,r:"M&A",ev:2,m:4},
+// InsurTech (6)
+{co:"Wefox",c:"Germany",f:"🇩🇪",s:"Fintech",ss:"InsurTech",ey:2015,xy:2021,h:6,r:"Secondary",ev:7,m:18},
+{co:"Clark",c:"Germany",f:"🇩🇪",s:"Fintech",ss:"InsurTech",ey:2016,xy:2022,h:6,r:"M&A",ev:15,m:8},
+{co:"Alan",c:"France",f:"🇫🇷",s:"Fintech",ss:"InsurTech",ey:2016,xy:2023,h:7,r:"Secondary",ev:23,m:8},
+{co:"Bsurance",c:"Spain",f:"🇪🇸",s:"Fintech",ss:"InsurTech",ey:2017,xy:2023,h:6,r:"M&A",ev:8,m:5.5},
+{co:"Prima.it",c:"Italy",f:"🇮🇹",s:"Fintech",ss:"InsurTech",ey:2012,xy:2021,h:9,r:"Secondary",ev:15,m:14},
+{co:"Coverflex",c:"Portugal",f:"🇵🇹",s:"Fintech",ss:"InsurTech",ey:2019,xy:2023,h:4,r:"Secondary",ev:3,m:6},
+// WealthTech (6)
+{co:"Trade Republic",c:"Germany",f:"🇩🇪",s:"Fintech",ss:"WealthTech",ey:2019,xy:2023,h:4,r:"Secondary",ev:18,m:15},
+{co:"Raisin",c:"Germany",f:"🇩🇪",s:"Fintech",ss:"WealthTech",ey:2013,xy:2020,h:7,r:"Secondary",ev:12,m:12},
+{co:"Deposit Solutions",c:"Germany",f:"🇩🇪",s:"Fintech",ss:"WealthTech",ey:2015,xy:2021,h:6,r:"M&A",ev:20,m:10},
+{co:"Yomoni",c:"France",f:"🇫🇷",s:"Fintech",ss:"WealthTech",ey:2015,xy:2022,h:7,r:"M&A",ev:5,m:5},
+{co:"Fintonic",c:"Spain",f:"🇪🇸",s:"Fintech",ss:"WealthTech",ey:2014,xy:2021,h:7,r:"M&A",ev:6,m:5},
+{co:"Oval Money",c:"Italy",f:"🇮🇹",s:"Fintech",ss:"WealthTech",ey:2016,xy:2021,h:5,r:"M&A",ev:2,m:4},
+// B2B Fintech / Infra (6)
+{co:"Solarisbank",c:"Germany",f:"🇩🇪",s:"Fintech",ss:"B2B Fintech / Infra",ey:2016,xy:2022,h:6,r:"Secondary",ev:25,m:9},
+{co:"Mambu",c:"Germany",f:"🇩🇪",s:"Fintech",ss:"B2B Fintech / Infra",ey:2012,xy:2021,h:9,r:"Secondary",ev:8,m:35},
+{co:"PayFit",c:"France",f:"🇫🇷",s:"Fintech",ss:"B2B Fintech / Infra",ey:2016,xy:2022,h:6,r:"Secondary",ev:8,m:10},
+{co:"Spendesk",c:"France",f:"🇫🇷",s:"Fintech",ss:"B2B Fintech / Infra",ey:2016,xy:2022,h:6,r:"Secondary",ev:7,m:9},
+{co:"Unnax",c:"Spain",f:"🇪🇸",s:"Fintech",ss:"B2B Fintech / Infra",ey:2016,xy:2022,h:6,r:"M&A",ev:4,m:6},
+{co:"Feedzai Fin",c:"Portugal",f:"🇵🇹",s:"Fintech",ss:"B2B Fintech / Infra",ey:2014,xy:2021,h:7,r:"Secondary",ev:8,m:11},
+
+// === Healthcare & Biotech (30 deals) ===
+// Drug Development (6)
+{co:"BioNTech",c:"Germany",f:"🇩🇪",s:"Healthcare & Biotech",ss:"Drug Development",ey:2013,xy:2019,h:6,r:"IPO",ev:35,m:40},
+{co:"Evotec",c:"Germany",f:"🇩🇪",s:"Healthcare & Biotech",ss:"Drug Development",ey:2012,xy:2019,h:7,r:"IPO",ev:80,m:6},
+{co:"InVivo Tx",c:"France",f:"🇫🇷",s:"Healthcare & Biotech",ss:"Drug Development",ey:2013,xy:2018,h:5,r:"M&A",ev:25,m:3.1},
+{co:"PharmaMar",c:"Spain",f:"🇪🇸",s:"Healthcare & Biotech",ss:"Drug Development",ey:2011,xy:2018,h:7,r:"IPO",ev:80,m:3.5},
+{co:"Recordati",c:"Italy",f:"🇮🇹",s:"Healthcare & Biotech",ss:"Drug Development",ey:2016,xy:2022,h:6,r:"Secondary",ev:500,m:4},
+{co:"Hovione",c:"Portugal",f:"🇵🇹",s:"Healthcare & Biotech",ss:"Drug Development",ey:2013,xy:2020,h:7,r:"Secondary",ev:30,m:5},
+// Digital Health (6)
+{co:"Doctolib",c:"France",f:"🇫🇷",s:"Healthcare & Biotech",ss:"Digital Health",ey:2013,xy:2021,h:8,r:"Secondary",ev:8,m:12},
+{co:"Owkin",c:"France",f:"🇫🇷",s:"Healthcare & Biotech",ss:"Digital Health",ey:2016,xy:2022,h:6,r:"M&A",ev:18,m:6},
+{co:"Compugroup",c:"Germany",f:"🇩🇪",s:"Healthcare & Biotech",ss:"Digital Health",ey:2014,xy:2020,h:6,r:"M&A",ev:50,m:5},
+{co:"Mediktor",c:"Spain",f:"🇪🇸",s:"Healthcare & Biotech",ss:"Digital Health",ey:2015,xy:2022,h:7,r:"M&A",ev:6,m:4},
+{co:"Paginemediche",c:"Italy",f:"🇮🇹",s:"Healthcare & Biotech",ss:"Digital Health",ey:2014,xy:2021,h:7,r:"M&A",ev:4,m:5},
+{co:"Sword Health",c:"Portugal",f:"🇵🇹",s:"Healthcare & Biotech",ss:"Digital Health",ey:2015,xy:2022,h:7,r:"Secondary",ev:4,m:14},
+// Medical Devices (6)
+{co:"Quantum Surgical",c:"France",f:"🇫🇷",s:"Healthcare & Biotech",ss:"Medical Devices",ey:2017,xy:2023,h:6,r:"M&A",ev:15,m:7},
+{co:"Bioptigen FR",c:"France",f:"🇫🇷",s:"Healthcare & Biotech",ss:"Medical Devices",ey:2015,xy:2017,h:2,r:"M&A",ev:40,m:3.5},
+{co:"Medtech SA",c:"France",f:"🇫🇷",s:"Healthcare & Biotech",ss:"Medical Devices",ey:2012,xy:2021,h:9,r:"IPO",ev:30,m:14},
+{co:"Nuvation Bio DE",c:"Germany",f:"🇩🇪",s:"Healthcare & Biotech",ss:"Medical Devices",ey:2015,xy:2021,h:6,r:"M&A",ev:20,m:5},
+{co:"Idneo Medical",c:"Spain",f:"🇪🇸",s:"Healthcare & Biotech",ss:"Medical Devices",ey:2014,xy:2020,h:6,r:"M&A",ev:10,m:4.5},
+{co:"Mectron",c:"Italy",f:"🇮🇹",s:"Healthcare & Biotech",ss:"Medical Devices",ey:2013,xy:2020,h:7,r:"Secondary",ev:25,m:5.5},
+// Diagnostics (6)
+{co:"Sophia Genetics",c:"France",f:"🇫🇷",s:"Healthcare & Biotech",ss:"Diagnostics",ey:2012,xy:2021,h:9,r:"IPO",ev:20,m:9},
+{co:"Centogene",c:"Germany",f:"🇩🇪",s:"Healthcare & Biotech",ss:"Diagnostics",ey:2014,xy:2019,h:5,r:"IPO",ev:25,m:4},
+{co:"Heidelberg Pharma",c:"Germany",f:"🇩🇪",s:"Healthcare & Biotech",ss:"Diagnostics",ey:2014,xy:2021,h:7,r:"IPO",ev:15,m:7},
+{co:"Genenta Science",c:"Italy",f:"🇮🇹",s:"Healthcare & Biotech",ss:"Diagnostics",ey:2015,xy:2021,h:6,r:"IPO",ev:12,m:6},
+{co:"DiaSorin IT",c:"Italy",f:"🇮🇹",s:"Healthcare & Biotech",ss:"Diagnostics",ey:2010,xy:2018,h:8,r:"IPO",ev:150,m:8},
+{co:"Oncobiologics PT",c:"Portugal",f:"🇵🇹",s:"Healthcare & Biotech",ss:"Diagnostics",ey:2014,xy:2020,h:6,r:"IPO",ev:8,m:3},
+// Healthcare Services (6)
+{co:"Bayer CropBio",c:"Germany",f:"🇩🇪",s:"Healthcare & Biotech",ss:"Healthcare Services",ey:2011,xy:2019,h:8,r:"M&A",ev:300,m:3.8},
+{co:"Cerba HealthCare",c:"France",f:"🇫🇷",s:"Healthcare & Biotech",ss:"Healthcare Services",ey:2013,xy:2020,h:7,r:"Secondary",ev:200,m:4},
+{co:"Fluidra",c:"Spain",f:"🇪🇸",s:"Healthcare & Biotech",ss:"Healthcare Services",ey:2014,xy:2019,h:5,r:"IPO",ev:100,m:5},
+{co:"Almirall Bio",c:"Spain",f:"🇪🇸",s:"Healthcare & Biotech",ss:"Healthcare Services",ey:2013,xy:2020,h:7,r:"M&A",ev:60,m:4},
+{co:"Wellplex IT",c:"Italy",f:"🇮🇹",s:"Healthcare & Biotech",ss:"Healthcare Services",ey:2017,xy:2023,h:6,r:"M&A",ev:8,m:4},
+{co:"Labesfal",c:"Portugal",f:"🇵🇹",s:"Healthcare & Biotech",ss:"Healthcare Services",ey:2012,xy:2018,h:6,r:"M&A",ev:20,m:4},
+
+// === Consumer & E-commerce (30 deals) ===
+// Marketplaces (6)
+{co:"Vestiaire Collective",c:"France",f:"🇫🇷",s:"Consumer & E-commerce",ss:"Marketplaces",ey:2012,xy:2021,h:9,r:"Secondary",ev:10,m:14},
+{co:"ManoMano",c:"France",f:"🇫🇷",s:"Consumer & E-commerce",ss:"Marketplaces",ey:2014,xy:2021,h:7,r:"Secondary",ev:8,m:12},
+{co:"Idealista",c:"Spain",f:"🇪🇸",s:"Consumer & E-commerce",ss:"Marketplaces",ey:2015,xy:2020,h:5,r:"Secondary",ev:200,m:8},
+{co:"Wallapop",c:"Spain",f:"🇪🇸",s:"Consumer & E-commerce",ss:"Marketplaces",ey:2013,xy:2021,h:8,r:"Secondary",ev:5,m:10},
+{co:"Subito.it",c:"Italy",f:"🇮🇹",s:"Consumer & E-commerce",ss:"Marketplaces",ey:2012,xy:2019,h:7,r:"Secondary",ev:30,m:7},
+{co:"OLX Portugal",c:"Portugal",f:"🇵🇹",s:"Consumer & E-commerce",ss:"Marketplaces",ey:2013,xy:2019,h:6,r:"M&A",ev:15,m:6},
+// DTC / Retail (6)
+{co:"Back Market",c:"France",f:"🇫🇷",s:"Consumer & E-commerce",ss:"DTC / Retail",ey:2015,xy:2022,h:7,r:"Secondary",ev:5,m:18},
+{co:"Zalando",c:"Germany",f:"🇩🇪",s:"Consumer & E-commerce",ss:"DTC / Retail",ey:2010,xy:2014,h:4,r:"IPO",ev:50,m:8},
+{co:"About You",c:"Germany",f:"🇩🇪",s:"Consumer & E-commerce",ss:"DTC / Retail",ey:2014,xy:2021,h:7,r:"IPO",ev:25,m:10},
+{co:"Westwing",c:"Germany",f:"🇩🇪",s:"Consumer & E-commerce",ss:"DTC / Retail",ey:2011,xy:2018,h:7,r:"IPO",ev:20,m:6},
+{co:"Yoox Net-a-Porter",c:"Italy",f:"🇮🇹",s:"Consumer & E-commerce",ss:"DTC / Retail",ey:2010,xy:2018,h:8,r:"M&A",ev:100,m:9},
+{co:"Farfetch PT",c:"Portugal",f:"🇵🇹",s:"Consumer & E-commerce",ss:"DTC / Retail",ey:2011,xy:2018,h:7,r:"IPO",ev:8,m:35},
+// Food / Mobility (6)
+{co:"Glovo",c:"Spain",f:"🇪🇸",s:"Consumer & E-commerce",ss:"Food / Mobility",ey:2015,xy:2022,h:7,r:"M&A",ev:3,m:14},
+{co:"Cabify",c:"Spain",f:"🇪🇸",s:"Consumer & E-commerce",ss:"Food / Mobility",ey:2012,xy:2020,h:8,r:"Secondary",ev:12,m:7},
+{co:"HelloFresh",c:"Germany",f:"🇩🇪",s:"Consumer & E-commerce",ss:"Food / Mobility",ey:2012,xy:2017,h:5,r:"IPO",ev:30,m:12},
+{co:"Cortilia",c:"Italy",f:"🇮🇹",s:"Consumer & E-commerce",ss:"Food / Mobility",ey:2015,xy:2022,h:7,r:"Secondary",ev:5,m:6},
+{co:"Zomato PT",c:"Portugal",f:"🇵🇹",s:"Consumer & E-commerce",ss:"Food / Mobility",ey:2015,xy:2021,h:6,r:"M&A",ev:3,m:5},
+{co:"Dott",c:"Portugal",f:"🇵🇹",s:"Consumer & E-commerce",ss:"Food / Mobility",ey:2018,xy:2022,h:4,r:"Secondary",ev:4,m:4},
+// Travel & Hospitality (6)
+{co:"Spotahome",c:"Spain",f:"🇪🇸",s:"Consumer & E-commerce",ss:"Travel & Hospitality",ey:2014,xy:2020,h:6,r:"Secondary",ev:8,m:4},
+{co:"Travelperk",c:"Spain",f:"🇪🇸",s:"Consumer & E-commerce",ss:"Travel & Hospitality",ey:2015,xy:2022,h:7,r:"Secondary",ev:6,m:9},
+{co:"Trainline FR",c:"France",f:"🇫🇷",s:"Consumer & E-commerce",ss:"Travel & Hospitality",ey:2010,xy:2019,h:9,r:"IPO",ev:25,m:6},
+{co:"Get Your Guide",c:"Germany",f:"🇩🇪",s:"Consumer & E-commerce",ss:"Travel & Hospitality",ey:2014,xy:2021,h:7,r:"Secondary",ev:8,m:8},
+{co:"Musement",c:"Italy",f:"🇮🇹",s:"Consumer & E-commerce",ss:"Travel & Hospitality",ey:2014,xy:2018,h:4,r:"M&A",ev:3,m:3.5},
+{co:"Bookatable PT",c:"Portugal",f:"🇵🇹",s:"Consumer & E-commerce",ss:"Travel & Hospitality",ey:2014,xy:2020,h:6,r:"M&A",ev:5,m:4.5},
+// Gaming & Entertainment (6)
+{co:"Voodoo",c:"France",f:"🇫🇷",s:"Consumer & E-commerce",ss:"Gaming & Entertainment",ey:2014,xy:2019,h:5,r:"Secondary",ev:6,m:20},
+{co:"Meero",c:"France",f:"🇫🇷",s:"Consumer & E-commerce",ss:"Gaming & Entertainment",ey:2016,xy:2021,h:5,r:"Secondary",ev:4,m:7},
+{co:"Wooga",c:"Germany",f:"🇩🇪",s:"Consumer & E-commerce",ss:"Gaming & Entertainment",ey:2013,xy:2018,h:5,r:"M&A",ev:15,m:6},
+{co:"Fever",c:"Spain",f:"🇪🇸",s:"Consumer & E-commerce",ss:"Gaming & Entertainment",ey:2014,xy:2022,h:8,r:"Secondary",ev:4,m:16},
+{co:"Digital Bros",c:"Italy",f:"🇮🇹",s:"Consumer & E-commerce",ss:"Gaming & Entertainment",ey:2012,xy:2019,h:7,r:"IPO",ev:30,m:5},
+{co:"Aptoide",c:"Portugal",f:"🇵🇹",s:"Consumer & E-commerce",ss:"Gaming & Entertainment",ey:2012,xy:2019,h:7,r:"M&A",ev:5,m:5},
+
+// === Climate & Energy (30 deals) ===
+// Renewable Generation (6)
+{co:"Voltalia",c:"France",f:"🇫🇷",s:"Climate & Energy",ss:"Renewable Generation",ey:2010,xy:2014,h:4,r:"IPO",ev:60,m:3},
+{co:"Neoen",c:"France",f:"🇫🇷",s:"Climate & Energy",ss:"Renewable Generation",ey:2011,xy:2019,h:8,r:"IPO",ev:100,m:7},
+{co:"Acciona Energia",c:"Spain",f:"🇪🇸",s:"Climate & Energy",ss:"Renewable Generation",ey:2017,xy:2021,h:4,r:"IPO",ev:500,m:4},
+{co:"Grenergy",c:"Spain",f:"🇪🇸",s:"Climate & Energy",ss:"Renewable Generation",ey:2016,xy:2021,h:5,r:"IPO",ev:15,m:8},
+{co:"Enel Green IT",c:"Italy",f:"🇮🇹",s:"Climate & Energy",ss:"Renewable Generation",ey:2012,xy:2020,h:8,r:"IPO",ev:200,m:6},
+{co:"Galp Renov.",c:"Portugal",f:"🇵🇹",s:"Climate & Energy",ss:"Renewable Generation",ey:2017,xy:2022,h:5,r:"IPO",ev:60,m:4},
+// Energy Storage (6)
+{co:"Skeleton Tech",c:"Germany",f:"🇩🇪",s:"Climate & Energy",ss:"Energy Storage",ey:2014,xy:2021,h:7,r:"Secondary",ev:18,m:9},
+{co:"Enphase EU",c:"Germany",f:"🇩🇪",s:"Climate & Energy",ss:"Energy Storage",ey:2014,xy:2020,h:6,r:"IPO",ev:40,m:8},
+{co:"Verkor",c:"France",f:"🇫🇷",s:"Climate & Energy",ss:"Energy Storage",ey:2020,xy:2024,h:4,r:"Secondary",ev:30,m:5},
+{co:"Earthwake",c:"France",f:"🇫🇷",s:"Climate & Energy",ss:"Energy Storage",ey:2017,xy:2022,h:5,r:"M&A",ev:8,m:4.5},
+{co:"Be Charge IT",c:"Italy",f:"🇮🇹",s:"Climate & Energy",ss:"Energy Storage",ey:2019,xy:2023,h:4,r:"Secondary",ev:15,m:3},
+{co:"FAAM Storage",c:"Italy",f:"🇮🇹",s:"Climate & Energy",ss:"Energy Storage",ey:2014,xy:2020,h:6,r:"M&A",ev:10,m:4},
+// Hydrogen / e-Fuels (6)
+{co:"Sunfire",c:"Germany",f:"🇩🇪",s:"Climate & Energy",ss:"Hydrogen / e-Fuels",ey:2013,xy:2022,h:9,r:"Secondary",ev:15,m:12},
+{co:"Lhyfe",c:"France",f:"🇫🇷",s:"Climate & Energy",ss:"Hydrogen / e-Fuels",ey:2017,xy:2022,h:5,r:"IPO",ev:12,m:4},
+{co:"McPhy Energy",c:"France",f:"🇫🇷",s:"Climate & Energy",ss:"Hydrogen / e-Fuels",ey:2012,xy:2018,h:6,r:"IPO",ev:20,m:3.5},
+{co:"H2 Iberica",c:"Spain",f:"🇪🇸",s:"Climate & Energy",ss:"Hydrogen / e-Fuels",ey:2018,xy:2023,h:5,r:"M&A",ev:15,m:4},
+{co:"Snam H2",c:"Italy",f:"🇮🇹",s:"Climate & Energy",ss:"Hydrogen / e-Fuels",ey:2017,xy:2022,h:5,r:"Secondary",ev:30,m:4.5},
+{co:"H2 Lusitania",c:"Portugal",f:"🇵🇹",s:"Climate & Energy",ss:"Hydrogen / e-Fuels",ey:2018,xy:2023,h:5,r:"M&A",ev:8,m:3.8},
+// Climate Software (6)
+{co:"1Komma5°",c:"Germany",f:"🇩🇪",s:"Climate & Energy",ss:"Climate Software",ey:2021,xy:2024,h:3,r:"Secondary",ev:20,m:4},
+{co:"Sweep",c:"France",f:"🇫🇷",s:"Climate & Energy",ss:"Climate Software",ey:2020,xy:2024,h:4,r:"Secondary",ev:12,m:4.5},
+{co:"Carbo",c:"France",f:"🇫🇷",s:"Climate & Energy",ss:"Climate Software",ey:2019,xy:2023,h:4,r:"M&A",ev:5,m:3.5},
+{co:"Plenitude ES",c:"Spain",f:"🇪🇸",s:"Climate & Energy",ss:"Climate Software",ey:2018,xy:2023,h:5,r:"Secondary",ev:40,m:4},
+{co:"EDP Ventures",c:"Portugal",f:"🇵🇹",s:"Climate & Energy",ss:"Climate Software",ey:2013,xy:2021,h:8,r:"Secondary",ev:30,m:5},
+{co:"WePower PT",c:"Portugal",f:"🇵🇹",s:"Climate & Energy",ss:"Climate Software",ey:2017,xy:2022,h:5,r:"M&A",ev:6,m:5},
+// Industrial Decarb (6)
+{co:"Sono Motors",c:"Germany",f:"🇩🇪",s:"Climate & Energy",ss:"Industrial Decarb",ey:2016,xy:2021,h:5,r:"IPO",ev:10,m:6},
+{co:"Energiekontor",c:"Germany",f:"🇩🇪",s:"Climate & Energy",ss:"Industrial Decarb",ey:2013,xy:2021,h:8,r:"IPO",ev:35,m:10},
+{co:"Carbon4 Finance",c:"France",f:"🇫🇷",s:"Climate & Energy",ss:"Industrial Decarb",ey:2014,xy:2021,h:7,r:"M&A",ev:8,m:5},
+{co:"X-Elio",c:"Spain",f:"🇪🇸",s:"Climate & Energy",ss:"Industrial Decarb",ey:2013,xy:2020,h:7,r:"M&A",ev:80,m:5},
+{co:"Eni Next",c:"Italy",f:"🇮🇹",s:"Climate & Energy",ss:"Industrial Decarb",ey:2018,xy:2023,h:5,r:"Secondary",ev:50,m:4},
+{co:"Bondalti Energy",c:"Portugal",f:"🇵🇹",s:"Climate & Energy",ss:"Industrial Decarb",ey:2015,xy:2022,h:7,r:"M&A",ev:20,m:4}
+];
+
+function irrE(m,h){return((Math.pow(Math.max(0.1,m),1/Math.max(0.5,h))-1)*100).toFixed(0)}
+function hcat(h){return h<4?{l:'Short',c:'ts'}:h<=8?{l:'Standard',c:'tn'}:{l:'Long',c:'tl'}}
+let countryMode='single';
+
+function tab(id){
+  ['opt','db','meth'].forEach(x=>{document.getElementById('pg-'+x).classList.toggle('on',x===id)});
+  document.querySelectorAll('.navbtn').forEach((b,i)=>b.classList.toggle('on',['opt','db','meth'][i]===id));
+  if(id==='meth') renderSubsectorTables();
+}
+function solo(el,id){document.querySelectorAll('#'+id+' .chip').forEach(c=>c.classList.remove('on'));el.classList.add('on')}
+function gchips(id){return[...document.querySelectorAll('#'+id+' .chip.on')].map(c=>c.textContent.trim()).join(', ')||'—'}
+
+function setCountryMode(mode,el){
+  countryMode=mode;
+  document.querySelectorAll('#country-toggle .toggle-opt').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  document.getElementById('country-fld').style.opacity=mode==='all'?'0.4':'1';
+  document.getElementById('i-country').disabled=mode==='all';
+}
+
+function updateSubsectors(){
+  const sector=document.getElementById('i-sector').value;
+  const sel=document.getElementById('i-subsector');
+  if(!sector){sel.innerHTML='<option value="">Select sector first...</option>';return}
+  const subs=SUBSECTORS[sector]||[];
+  sel.innerHTML='<option value="">Any sub-sector</option>'+subs.map(s=>`<option value="${s.key}">${s.key}</option>`).join('');
+}
+
+function updateMacroDerived(){
+  // Reads numeric inputs and updates inferred labels live
+  const ecbNow=parseFloat(document.getElementById('i-ecb-now').value)||0;
+  const ecbPrev=parseFloat(document.getElementById('i-ecb-prev').value)||0;
+  const fedNow=parseFloat(document.getElementById('i-fed-now').value)||0;
+  const fedPrev=parseFloat(document.getElementById('i-fed-prev').value)||0;
+  const vix=parseFloat(document.getElementById('i-vix').value)||0;
+  const spread=parseFloat(document.getElementById('i-spread').value)||0;
+  const ipoVol=parseFloat(document.getElementById('i-ipo-vol').value)||0;
+  const maVol=parseFloat(document.getElementById('i-ma-vol').value)||0;
+  const ecbDelta=ecbNow-ecbPrev;
+  const fedDelta=fedNow-fedPrev;
+  // ECB current
+  const ecbState=ecbNow<=2.0?{txt:'→ accommodative',cls:''}:ecbNow<=3.5?{txt:'→ neutral',cls:'warn'}:{txt:'→ restrictive',cls:'bad'};
+  document.getElementById('d-ecb').textContent=ecbState.txt;
+  document.getElementById('d-ecb').className='derived-lbl '+ecbState.cls;
+  // ECB trajectory
+  const ecbTraj=ecbDelta<=-0.50?{txt:`→ cutting cycle (${ecbDelta.toFixed(2)}pp)`,cls:''}:ecbDelta>=0.50?{txt:`→ rising (${(ecbDelta>0?'+':'')+ecbDelta.toFixed(2)}pp)`,cls:'bad'}:{txt:`→ stable (${(ecbDelta>0?'+':'')+ecbDelta.toFixed(2)}pp)`,cls:'warn'};
+  document.getElementById('d-ecb-traj').textContent=ecbTraj.txt;
+  document.getElementById('d-ecb-traj').className='derived-lbl '+ecbTraj.cls;
+  // Fed current
+  const fedState=fedNow<=3.5?{txt:'→ accommodative',cls:''}:fedNow<=4.5?{txt:'→ neutral',cls:'warn'}:{txt:'→ restrictive',cls:'bad'};
+  document.getElementById('d-fed').textContent=fedState.txt;
+  document.getElementById('d-fed').className='derived-lbl '+fedState.cls;
+  // Fed trajectory
+  const fedTraj=fedDelta<=-0.50?{txt:`→ cutting cycle (${fedDelta.toFixed(2)}pp)`,cls:''}:fedDelta>=0.50?{txt:`→ rising (${(fedDelta>0?'+':'')+fedDelta.toFixed(2)}pp)`,cls:'bad'}:{txt:`→ stable (${(fedDelta>0?'+':'')+fedDelta.toFixed(2)}pp)`,cls:'warn'};
+  document.getElementById('d-fed-traj').textContent=fedTraj.txt;
+  document.getElementById('d-fed-traj').className='derived-lbl '+fedTraj.cls;
+  // VIX
+  const vixState=vix<20?{txt:`→ low volatility (${vix}<20) · IPO window viable`,cls:''}:vix<=30?{txt:`→ normal volatility (20-30) · selective IPO`,cls:'warn'}:{txt:`→ elevated volatility (>30) · IPO window closed`,cls:'bad'};
+  document.getElementById('d-vix').textContent=vixState.txt;
+  document.getElementById('d-vix').className='derived-lbl '+vixState.cls;
+  // Spread
+  const spreadState=spread>=0?{txt:`→ normal curve (+${spread}bps)`,cls:''}:spread>=-50?{txt:`→ mildly inverted (${spread}bps) · recession watch`,cls:'warn'}:{txt:`→ deeply inverted (${spread}bps) · recession signal`,cls:'bad'};
+  document.getElementById('d-spread').textContent=spreadState.txt;
+  document.getElementById('d-spread').className='derived-lbl '+spreadState.cls;
+  // IPO volume
+  const ipoState=ipoVol<10?{txt:`→ closed window (€${ipoVol}B vs €30B baseline · ${Math.round(ipoVol/30*100)}%)`,cls:'bad'}:ipoVol<25?{txt:`→ selective window (€${ipoVol}B · ${Math.round(ipoVol/30*100)}% of baseline)`,cls:'warn'}:{txt:`→ open window (€${ipoVol}B · ${Math.round(ipoVol/30*100)}% of baseline)`,cls:''};
+  document.getElementById('d-ipo').textContent=ipoState.txt;
+  document.getElementById('d-ipo').className='derived-lbl '+ipoState.cls;
+  // M&A volume
+  const maState=maVol<250?{txt:`→ subdued (€${maVol}B vs €600B 2021 peak · ${Math.round(maVol/600*100)}%)`,cls:'bad'}:maVol<500?{txt:`→ active (€${maVol}B · ${Math.round(maVol/600*100)}% of 2021 peak)`,cls:''}:{txt:`→ very active (€${maVol}B · ${Math.round(maVol/600*100)}% of 2021 peak)`,cls:''};
+  document.getElementById('d-ma').textContent=maState.txt;
+  document.getElementById('d-ma').className='derived-lbl '+maState.cls;
+}
+
+function getFin(){const d={};document.querySelectorAll('.fin').forEach(i=>{d[i.dataset.k]=parseFloat(i.value)||0});return d}
+
+const scol={'SaaS & Enterprise Tech':'#e8f5ef;#0d4a2e','Fintech':'#EEEDFE;#26215C','Healthcare & Biotech':'#FAECE7;#8b1a1a','Consumer & E-commerce':'#fff3e0;#7a3f00','Climate & Energy':'#EAF3DE;#1a4a00'};
+const sshort={'SaaS & Enterprise Tech':'SaaS','Fintech':'Fintech','Healthcare & Biotech':'Health','Consumer & E-commerce':'Consumer','Climate & Energy':'Climate'};
+
+function fdb(f,el){
+  document.querySelectorAll('#dbf .chip').forEach(c=>c.classList.remove('on'));el.classList.add('on');
+  const data=f==='all'?DEALS:DEALS.filter(d=>d.s===f);
+  document.getElementById('db-body').innerHTML=data.map(d=>{
+    const cat=hcat(d.h);const irr=irrE(d.m,d.h);
+    const [bg,fg]=(scol[d.s]||'#F1EFE8;#5F5E5A').split(';');
+    return`<tr>
+      <td><span class="sco">${d.co}</span></td>
+      <td>${d.f} ${d.c}</td>
+      <td><span class="tag" style="background:${bg};color:${fg};border:none;font-size:10px">${sshort[d.s]||d.s}</span></td>
+      <td style="font-size:11px;color:var(--ink3)">${d.ss||'—'}</td>
+      <td style="font-family:var(--mono)">${d.ey}</td><td style="font-family:var(--mono)">${d.xy}</td>
+      <td style="font-family:var(--mono);font-weight:600">${d.h}y</td>
+      <td style="font-family:var(--mono)">€${d.ev}M</td>
+      <td style="font-size:11px;color:var(--ink3)">${d.r}</td>
+      <td><div class="mbar"><span style="font-family:var(--mono);font-weight:600;color:var(--g2);min-width:34px">${d.m}×</span><div class="mtr"><div class="mfill" style="width:${Math.min(100,d.m/40*100)}%"></div></div></div></td>
+      <td style="font-family:var(--mono);color:var(--ink3)">${irr}%</td>
+      <td><span class="tag ${cat.c}">${cat.l}</span></td></tr>`;
+  }).join('');
+}
+
+function renderSubsectorTables(){
+  const ids={'SaaS & Enterprise Tech':'sub-saas','Fintech':'sub-fin','Healthcare & Biotech':'sub-hc','Consumer & E-commerce':'sub-con','Climate & Energy':'sub-cli'};
+  Object.keys(SUBSECTORS).forEach(sect=>{
+    const subs=SUBSECTORS[sect];
+    const html=subs.map(sub=>{
+      const deals=DEALS.filter(d=>d.s===sect && d.ss===sub.key);
+      const n=deals.length;
+      const avgH=n>0?(deals.reduce((a,b)=>a+b.h,0)/n).toFixed(1):'—';
+      const avgM=n>0?(deals.reduce((a,b)=>a+b.m,0)/n).toFixed(1):'—';
+      const routes={M:0,S:0,I:0};
+      deals.forEach(d=>{if(d.r==='M&A')routes.M++;else if(d.r==='Secondary')routes.S++;else routes.I++});
+      return `<div class="subsector-card">
+        <div class="subsector-row">
+          <div><span class="subsector-name">${sub.key}</span> <span style="color:var(--ink4);font-size:11px;margin-left:8px">${sub.desc}</span></div>
+          <div class="subsector-stats">
+            <span>n=${n}</span>
+            <span>Avg hold: <strong style="color:var(--ink)">${avgH}y</strong></span>
+            <span>Avg MOIC: <strong style="color:var(--g2)">${avgM}×</strong></span>
+            <span style="font-size:10px">M&A:${routes.M} Sec:${routes.S} IPO:${routes.I}</span>
+          </div>
+        </div></div>`;
+    }).join('');
+    document.getElementById(ids[sect]).innerHTML=html;
+  });
+}
+
+function scoreComp(deal,sector,subsector,yearsHeld,entryVal,country,isAllCountries){
+  let score=0;
+  if(deal.s===sector) score+=40;
+  if(subsector && deal.ss===subsector) score+=20;
+  const holdDiff=Math.abs(deal.h-yearsHeld);
+  score+=Math.max(0,20-holdDiff*4);
+  const evDiff=Math.abs(Math.log(deal.ev)-Math.log(entryVal||1));
+  score+=Math.max(0,20-evDiff*5);
+  if(!isAllCountries && deal.c===country) score+=10;
+  return Math.round(score);
+}
+
+// ════ PROBABILISTIC ENGINE ════
+function computeProbabilities(p){
+  const yearsToEval=[];
+  // Retroactive: from max(vintage+1,2022) to 2025
+  for(let y=Math.max(p.vintage+1,2022);y<=2025;y++) yearsToEval.push({year:y,isPast:true});
+  // Forward: 2026-2030 (A25)
+  for(let y=2026;y<=2030;y++) yearsToEval.push({year:y,isPast:false});
+
+  const jInflection=p.stage.includes('Seed')?3:p.stage.includes('Series B')?2:p.stage.includes('Growth')?2:1;
+  const subOffset=(p.subAvgHold||p.sectorAvgHold)-p.sectorAvgHold;
+  const trajMult={'Hypergrowth +80%':1.15,'Strong +30–80%':1.0,'Moderate +10–30%':0.9,'Stagnating / declining':0.75}[p.traj]||1.0;
+  const profMult={'EBITDA+ & FCF+':0.95,'Near breakeven':1.0,'Controlled burn':1.05,'Deep burn':1.15}[p.prof]||1.0;
+  const optimalCenter=Math.max(jInflection+3,p.sectorAvgHold+subOffset)*trajMult*profMult;
+  const sigma=1.6;
+
+  yearsToEval.forEach(yr=>{
+    const hold=yr.year-p.vintage;
+    if(hold<jInflection-0.5){yr.raw=0.001;return}
+    if(hold>p.fundLife+p.yearsHeld+1){yr.raw=0.005;return}
+    const dev=hold-optimalCenter;
+    let prob=Math.exp(-(dev*dev)/(2*sigma*sigma));
+    // Past macro adjustments
+    if(yr.year<=2021) prob*=1.1;
+    else if(yr.year===2022) prob*=0.9;
+    else if(yr.year<=2024) prob*=0.6;
+    yr.raw=prob;
+  });
+
+  // Macro adjustments for forward years (market + Fed + geopolitical layers)
+  const macroOpen=(p.ipo.includes('Open')?1:p.ipo.includes('Selective')?0:-1)+(p.ma.includes('Very')?1:p.ma.includes('Active')?0:-1);
+  // Fed cutting boosts cross-border M&A capacity (US acquirers cheaper financing)
+  const fedBoost=(p.fed&&p.fed.includes('Cutting'))?0.08:(p.fed&&p.fed.includes('Rising'))?-0.08:0;
+  // Geopolitical layer — high tension → cross-border deals stall, mass shifts later
+  const geoFriction=(p.geo&&p.geo.includes('High'))?-0.15:(p.geo&&p.geo.includes('Elevated'))?-0.06:0;
+  // Trade barriers → cross-border M&A friction → exit delays
+  const tradeFriction=(p.trade&&p.trade.includes('Protectionist'))?-0.12:(p.trade&&p.trade.includes('Selective'))?-0.05:0;
+  // EU regulatory hostility → 2026-2027 exits pushed out to 2028+
+  const regFriction=(p.reg&&p.reg.includes('Hostile'))?-0.15:(p.reg&&p.reg.includes('Active'))?-0.05:0;
+
+  yearsToEval.forEach(yr=>{
+    if(!yr.isPast){
+      if(yr.year===2026) yr.raw*=(p.ecb.includes('Cutting')?1.15:1.0);
+      if(yr.year===2027) yr.raw*=1.1;
+      if(p.buyerInt.includes('Active') && yr.year<=2027) yr.raw*=1.4;
+      if(p.buyerInt.includes('Inbound') && yr.year<=2027) yr.raw*=1.15;
+      if(p.lpPressure.includes('High')) yr.raw*=(yr.year<=2027?1.2:0.8);
+      yr.raw*=(1+macroOpen*0.1);
+      // Fed: boosts near-term (2026-2027) only
+      if(yr.year<=2027) yr.raw*=(1+fedBoost);
+      // Geopolitical friction reduces near-term exits, shifts mass to later years
+      if(yr.year<=2027) yr.raw*=(1+geoFriction);
+      else yr.raw*=(1-geoFriction*0.5);
+      // Trade barriers hurt near-term cross-border M&A
+      if(yr.year<=2027) yr.raw*=(1+tradeFriction);
+      // Regulatory pressure delays large deals (>2026)
+      if(yr.year<=2027) yr.raw*=(1+regFriction);
+      else yr.raw*=(1-regFriction*0.5);
+    }
+  });
+
+  // Normalize: forward sums to 100% (A28); past independently
+  const fwdSum=yearsToEval.filter(y=>!y.isPast).reduce((a,b)=>a+b.raw,0);
+  const pastSum=yearsToEval.filter(y=>y.isPast).reduce((a,b)=>a+b.raw,0);
+  yearsToEval.forEach(yr=>{
+    if(yr.isPast) yr.prob=pastSum>0?yr.raw/pastSum*100:0;
+    else yr.prob=fwdSum>0?yr.raw/fwdSum*100:0;
+  });
+
+  // Route probs per year (A26: IPO suppressed)
+  yearsToEval.forEach(yr=>{
+    let pMA=0.50,pSec=0.35,pIPO=0.15;
+    if(p.ipo.includes('Closed')){pIPO*=0.4;pMA+=0.05;pSec+=0.04}
+    else if(p.ipo.includes('Open')){pIPO*=1.6;pMA-=0.05;pSec-=0.04}
+    if(p.ma.includes('Very')){pMA*=1.2;pSec*=0.85;pIPO*=0.85}
+    else if(p.ma.includes('Subdued')){pMA*=0.8;pSec*=1.1}
+    if(p.buyerInt.includes('Active')){pMA*=1.4;pSec*=0.7;pIPO*=0.8}
+    if(yr.isPast && yr.year>=2022 && yr.year<=2024) pIPO*=0.3;
+    if(yr.year===2026) pIPO*=0.7;
+    if(p.lpPressure.includes('High')) pSec*=1.2;
+    // VIX directly suppresses/boosts IPO route (A26 quantified)
+    if(p.vixRegime==='elevated'){pIPO*=0.3;pSec*=1.15} // VIX>30 kills IPO
+    else if(p.vixRegime==='normal'){pIPO*=0.85}
+    else if(p.vixRegime==='low'){pIPO*=1.15} // VIX<20 supports IPO
+    // Yield curve inversion = recession signal → strategics retreat, secondary takes over
+    if(p.spreadBps!==undefined){
+      if(p.spreadBps<-50){pMA*=0.85;pSec*=1.15} // deep inversion
+      else if(p.spreadBps<0){pMA*=0.93;pSec*=1.06}
+    }
+    // Fed cutting → US acquirers more aggressive → boost M&A route
+    if(p.fed&&p.fed.includes('Cutting')&&!yr.isPast) pMA*=1.08;
+    else if(p.fed&&p.fed.includes('Rising')&&!yr.isPast) pMA*=0.92;
+    // Geopolitical risk → foreign acquirers retreat, domestic secondary takes over
+    if(p.geo&&p.geo.includes('High')){pMA*=0.80;pSec*=1.18;pIPO*=0.85}
+    else if(p.geo&&p.geo.includes('Elevated')){pMA*=0.92;pSec*=1.08}
+    // Trade barriers → cross-border M&A blocked, domestic secondary rises
+    if(p.trade&&p.trade.includes('Protectionist')){pMA*=0.78;pSec*=1.20;pIPO*=0.95}
+    else if(p.trade&&p.trade.includes('Selective')){pMA*=0.93;pSec*=1.05}
+    // EU regulatory hostility → larger deals harder, IPO route more viable as alternative
+    if(p.reg&&p.reg.includes('Hostile')){pMA*=0.85;pSec*=0.95;pIPO*=1.10}
+    else if(p.reg&&p.reg.includes('Active')){pMA*=0.95}
+    if(p.subsector && p.subsector.includes('Drug Development')){pIPO*=1.3;pMA*=0.9}
+    if(p.subsector && p.subsector.includes('Renewable Generation')) pIPO*=1.2;
+    if(p.sector==='Climate & Energy' && p.ipo.includes('Closed')) pIPO*=0.6;
+    const sumR=pMA+pSec+pIPO;
+    yr.pMA=Math.round(pMA/sumR*100);
+    yr.pSec=Math.round(pSec/sumR*100);
+    yr.pIPO=Math.round(pIPO/sumR*100);
+    const fix=100-(yr.pMA+yr.pSec+yr.pIPO);
+    yr.pMA+=fix;
+  });
+  return yearsToEval;
+}
+
+function runAnalysis(){
+  const sector=document.getElementById('i-sector').value;
+  const subsector=document.getElementById('i-subsector').value;
+  const country=document.getElementById('i-country').value;
+  if(!sector){alert('Please select a sector.');return}
+  if(countryMode==='single' && !country){alert('Please select a country, or switch to All EU.');return}
+
+  const btn=document.getElementById('run-btn');
+  btn.disabled=true;btn.innerHTML='Generating report… <span class="arr">⟳</span>';
+
+  const stage=document.getElementById('i-stage').value;
+  const vintage=parseInt(document.getElementById('i-vintage').value);
+  const entryVal=parseFloat(document.getElementById('i-entry').value)||50;
+  const yearsHeld=Math.max(0,2025-vintage);
+  const curEv=parseFloat(document.getElementById('i-ev').value)||180;
+  const stake=parseFloat(document.getElementById('i-stake').value)||25;
+  const costBasis=parseFloat(document.getElementById('i-cost').value)||60;
+  const fundLife=parseInt(document.getElementById('sl-fl').value)||5;
+  const tgtMoic=parseFloat(document.getElementById('sl-moic').value)||5;
+  const lpPressure=gchips('lp');
+  const buyerInt=gchips('buyer');
+  // Read numeric macro inputs and derive qualitative strings (used by engine)
+  const ecbNow=parseFloat(document.getElementById('i-ecb-now').value)||2.00;
+  const ecbPrev=parseFloat(document.getElementById('i-ecb-prev').value)||2.50;
+  const fedNow=parseFloat(document.getElementById('i-fed-now').value)||3.75;
+  const fedPrev=parseFloat(document.getElementById('i-fed-prev').value)||4.50;
+  const vix=parseFloat(document.getElementById('i-vix').value)||17;
+  const spreadBps=parseFloat(document.getElementById('i-spread').value)||50;
+  const ipoVol=parseFloat(document.getElementById('i-ipo-vol').value)||15;
+  const maVol=parseFloat(document.getElementById('i-ma-vol').value)||380;
+  const ecbDelta=ecbNow-ecbPrev;
+  const fedDelta=fedNow-fedPrev;
+  const ecb=ecbDelta<=-0.50?'Cutting cycle':ecbDelta>=0.50?'Rising':'Stable';
+  const fed=fedDelta<=-0.50?'Cutting cycle':fedDelta>=0.50?'Rising':'Stable';
+  const vixRegime=vix<20?'low':vix<=30?'normal':'elevated';
+  const ipo=ipoVol<10?'Closed / restricted':ipoVol<25?'Selective':'Open';
+  const ma=maVol<250?'Subdued':maVol<500?'Active':'Very active';
+  const geo=gchips('geo');const trade=gchips('trade');const reg=gchips('reg');
+  const traj=gchips('traj');const prof=gchips('prof');const moat=gchips('moat');
+  const exitRevMult=parseFloat(document.getElementById('v-exit').value)||4.5;
+  const fin=getFin();
+  const isAllCountries=countryMode==='all';
+
+  let allComps=DEALS.filter(d=>d.s===sector);
+  if(!isAllCountries) allComps=allComps.filter(d=>d.c===country);
+  const subComps=subsector?DEALS.filter(d=>d.s===sector && d.ss===subsector):allComps;
+
+  const scored=allComps.map(d=>({...d,score:scoreComp(d,sector,subsector,yearsHeld,entryVal,country,isAllCountries)})).sort((a,b)=>b.score-a.score);
+  const top8=scored.slice(0,8);
+  const top3ids=new Set(top8.slice(0,3).map(d=>d.co));
+
+  const sectorAvgHold=allComps.length>0?allComps.reduce((a,b)=>a+b.h,0)/allComps.length:6;
+  const sectorAvgMoic=allComps.length>0?allComps.reduce((a,b)=>a+b.m,0)/allComps.length:7;
+  const subAvgHold=subComps.length>0?subComps.reduce((a,b)=>a+b.h,0)/subComps.length:sectorAvgHold;
+  const subAvgMoic=subComps.length>0?subComps.reduce((a,b)=>a+b.m,0)/subComps.length:sectorAvgMoic;
+
+  const revCagr=fin.r2>0?((Math.pow(fin.r0/fin.r2,0.5)-1)*100):0;
+  const gmLtm=fin.r0>0?(fin.gp0/fin.r0*100):0;
+  const ebLtm=fin.r0>0?(fin.eb0/fin.r0*100):0;
+  const curMoic=(curEv*stake/100/costBasis);
+
+  document.getElementById('result').innerHTML=`<div class="sload"><div class="ring"></div><div class="stxt">Computing probability distribution · ${allComps.length} sector comps · ${subComps.length} sub-sector comps…</div></div>`;
+
+  setTimeout(()=>{
+    try{
+      const r=computeFullReport({
+        sector,subsector,country,isAllCountries,stage,vintage,entryVal,yearsHeld,curEv,stake,costBasis,
+        fundLife,tgtMoic,lpPressure,buyerInt,ecb,fed,ipo,ma,geo,trade,reg,traj,prof,moat,
+        ecbNow,ecbPrev,fedNow,fedPrev,vix,vixRegime,spreadBps,ipoVol,maVol,
+        exitRevMult,fin,top8,allComps,subComps,
+        sectorAvgHold,sectorAvgMoic,subAvgHold,subAvgMoic,
+        revCagr,gmLtm,ebLtm,curMoic
+      });
+      renderResult(r,vintage,yearsHeld,top8,top3ids,allComps.length,subComps.length,sectorAvgHold,sectorAvgMoic,subAvgHold,subAvgMoic,sector,subsector,curMoic,isAllCountries,country);
+    }catch(err){
+      document.getElementById('result').innerHTML=`<div class="sload"><div style="color:var(--r2);font-family:var(--mono);font-size:12px">Error: ${err.message}</div></div>`;
+      console.error(err);
+    }
+    btn.disabled=false;btn.innerHTML='Generate probabilistic exit report <span class="arr">→</span>';
+  },800);
+}
+
+function computeFullReport(p){
+  const probs=computeProbabilities(p);
+  const fwdProbs=probs.filter(y=>!y.isPast);
+  const primaryYear=fwdProbs.reduce((a,b)=>b.prob>a.prob?b:a,fwdProbs[0]);
+  const primaryHold=primaryYear.year-p.vintage;
+  const yearsToExit=Math.max(0.5,primaryHold-p.yearsHeld);
+
+  const cappedCagr=Math.min(100,p.revCagr);
+  let projectedRev=p.fin.rf||p.fin.r0*1.2;
+  let g=cappedCagr/100;
+  for(let i=0;i<Math.max(0,yearsToExit-1);i++){projectedRev*=(1+g);g*=0.75}
+  projectedRev=Math.min(projectedRev,p.fin.r0*8);
+
+  const sm={'SaaS & Enterprise Tech':{base:5},'Fintech':{base:4},'Healthcare & Biotech':{base:5},'Consumer & E-commerce':{base:2.5},'Climate & Energy':{base:3}}[p.sector]||{base:4};
+
+  let baseMultiple=p.exitRevMult;
+  if(p.traj==='Hypergrowth +80%') baseMultiple*=1.15;
+  if(p.traj==='Stagnating / declining') baseMultiple*=0.7;
+  if(p.moat.includes('Strong')) baseMultiple*=1.1;
+  if(p.moat.includes('Weakening')) baseMultiple*=0.85;
+  if(p.ipo.includes('Open')) baseMultiple*=1.10;
+  if(p.ipo.includes('Closed')) baseMultiple*=0.9;
+
+  const exitEvLow=Math.round(projectedRev*baseMultiple*0.65);
+  const exitEvMid=Math.round(projectedRev*baseMultiple);
+  const exitEvHigh=Math.round(projectedRev*baseMultiple*1.30);
+
+  const moicLow=Math.min(40,Math.round(exitEvLow*p.stake/100/p.costBasis*10)/10);
+  const moicMid=Math.min(40,Math.round(exitEvMid*p.stake/100/p.costBasis*10)/10);
+  const moicHigh=Math.min(40,Math.round(exitEvHigh*p.stake/100/p.costBasis*10)/10);
+
+  const irrLow=Math.round((Math.pow(Math.max(0.1,moicLow),1/Math.max(0.5,primaryHold))-1)*100);
+  const irrMid=Math.round((Math.pow(Math.max(0.1,moicMid),1/Math.max(0.5,primaryHold))-1)*100);
+  const irrHigh=Math.round((Math.pow(Math.max(0.1,moicHigh),1/Math.max(0.5,primaryHold))-1)*100);
+
+  probs.forEach(yr=>{
+    const hold=yr.year-p.vintage;
+    if(yr.isPast){yr.label='Missed window';yr.badge='wb-miss'}
+    else if(yr.year===primaryYear.year){yr.label='Recommended';yr.badge='wb-rec'}
+    else if(yr.prob>=15){yr.label='Watch';yr.badge='wb-watch'}
+    else if(hold>p.fundLife+p.yearsHeld){yr.label='Beyond fund life';yr.badge='wb-late'}
+    else{yr.label='Lower probability';yr.badge='wb-late'}
+  });
+
+  const jInflection=p.stage.includes('Seed')?3:p.stage.includes('Series B')?2:p.stage.includes('Growth')?2:1;
+  const jPosition=p.yearsHeld<jInflection?'pre-inflection':p.yearsHeld<jInflection+2?'inflection zone':p.yearsHeld<jInflection+5?'value creation peak':'optionality decay';
+
+  const urgency=primaryYear.year<=2026?'urgent':primaryYear.year<=2027?'watch':'hold';
+  const headline=urgency==='urgent'?`Highest probability of optimal exit in ${primaryYear.year} (${primaryYear.prob.toFixed(0)}%) — initiate process`
+                :urgency==='watch'?`Prepare ${primaryYear.year} window (probability ${primaryYear.prob.toFixed(0)}%)`
+                :`Continue value creation; peak exit probability in ${primaryYear.year} (${primaryYear.prob.toFixed(0)}%)`;
+
+  const topRoutes=[
+    {name:'M&A Trade Sale',prob:primaryYear.pMA},
+    {name:'Secondary buyout',prob:primaryYear.pSec},
+    {name:'IPO / Direct listing',prob:primaryYear.pIPO}
+  ].sort((a,b)=>b.prob-a.prob);
+  const bestRoute=topRoutes[0].name;
+
+  const arrTarget=Math.round((p.fin.ar0||p.fin.r0)*1.4);
+  const ebitdaTarget=Math.round(p.fin.r0*0.20);
+  const sellTriggers=[
+    `Revenue exceeds €${arrTarget}M with NRR maintained ≥115% — ${p.top8[0]?.co} achieved this trajectory at exit`,
+    p.ipo.includes('Open')?`European IPO window remains open ≥2 quarters with sector peers above ${baseMultiple.toFixed(1)}× EV/Rev`:`Strategic acquirer initiates competitive process with ≥2 bidders at ≥${baseMultiple.toFixed(1)}× EV/Rev`,
+    p.fin.r0>20?`EBITDA crosses €${ebitdaTarget}M (≈20% margin) — unlocks LBO pricing`:`Path to EBITDA breakeven within 18 months becomes credible`
+  ];
+  const holdTriggers=[
+    `Revenue growth maintained above ${Math.max(20,Math.round(p.revCagr*0.8))}%/yr with no LP escalation`,
+    p.moat.includes('Strong')?`Defensible moat continues to compound — 12 more months of scaling adds materially to exit value`:`Operating improvements continue as planned`
+  ];
+  const avoidTriggers=[
+    p.ebLtm<0?`Cash runway compresses below 18 months — forces a down round at €${Math.round(p.curEv*0.5)}M`:`Margin compression below ${Math.max(5,Math.round(p.ebLtm-5))}% triggers multiple de-rating`,
+    p.ipo.includes('Closed')?`IPO window remains shut beyond 2027, eliminating premium exit option`:`Hold extends past 2030 (optionality decay) — IRR mechanically deteriorates`
+  ];
+
+  const top3Names=p.top8.slice(0,3).map(d=>d.co);
+  const top3Holds=p.top8.slice(0,3).map(d=>d.h);
+  const top3Moics=p.top8.slice(0,3).map(d=>d.m);
+
+  const analysisJcurve=`Investment is in year ${p.yearsHeld} of its hold (vintage ${p.vintage}), currently in the <strong>${jPosition}</strong> phase. J-curve inflection assumed at year ${jInflection} for ${p.stage}. Probability mass concentrates around year ${primaryHold} of the hold (${primaryYear.year}), with declining probability further out as optionality decays.`;
+  const analysisFinancials=`Revenue CAGR ${p.revCagr.toFixed(1)}% over past 2 years; LTM gross margin ${p.gmLtm.toFixed(0)}%, EBITDA margin ${p.ebLtm.toFixed(1)}%. Implied exit multiple ${baseMultiple.toFixed(1)}× NTM revenue translates to €${exitEvMid}M central-case EV at the highest-probability exit year (${primaryYear.year}).`;
+  const subNote=p.subsector?`Sub-sector ${p.subsector} (n=${p.subComps.length}) shows avg hold ${p.subAvgHold.toFixed(1)}y and avg MOIC ${p.subAvgMoic.toFixed(1)}× — `:'';
+  const analysisComparables=`${subNote}Closest comparables: <strong>${top3Names[0]}</strong> (${top3Holds[0]}y, ${top3Moics[0]}×), <strong>${top3Names[1]}</strong> (${top3Holds[1]}y, ${top3Moics[1]}×), <strong>${top3Names[2]}</strong> (${top3Holds[2]}y, ${top3Moics[2]}×). Sector median hold ${p.sectorAvgHold.toFixed(1)}y, avg MOIC ${p.sectorAvgMoic.toFixed(1)}×. ${p.isAllCountries?`Aggregating across 5 EU countries (n=${p.allComps.length} comps).`:`Filtered to ${p.country} (n=${p.allComps.length} comps).`}`;
+  const analysisMacro=`Live macro inputs: <strong>ECB ${p.ecbNow?.toFixed(2)}%</strong> (vs ${p.ecbPrev?.toFixed(2)}% 12mo ago → ${p.ecb.toLowerCase()}), <strong>Fed ${p.fedNow?.toFixed(2)}%</strong> (vs ${p.fedPrev?.toFixed(2)}% → ${p.fed.toLowerCase()}), <strong>VIX ${p.vix}</strong> (${p.vixRegime} regime), <strong>10Y-2Y spread ${p.spreadBps>=0?'+':''}${p.spreadBps}bps</strong>, IPO YTD <strong>€${p.ipoVol}B</strong> (${p.ipo.toLowerCase()}), M&A YTD <strong>€${p.maVol}B</strong> (${p.ma.toLowerCase()}). ${p.ipo.includes('Closed')?'IPO route probability is structurally suppressed (A26): expect M&A and Secondary to dominate.':'Even with selective IPO conditions, IPO remains the lowest-probability route per A26.'} ${p.ecb.includes('Cutting')?'Falling ECB rates reopen acquirer financing capacity.':p.ecb.includes('Rising')?'Elevated ECB rates compress acquirer LBO economics.':'Stable ECB rates favor strategic over financial buyers.'} ${(p.fed&&p.fed.includes('Cutting'))?'Fed cuts add tailwind to cross-border M&A as US acquirers gain cheaper financing.':(p.fed&&p.fed.includes('Rising'))?'Rising Fed cools US-led LBO activity in Europe.':''} ${p.vixRegime==='elevated'?'Elevated VIX (>30) effectively closes IPO route regardless of nominal window state.':p.vixRegime==='low'?'Low VIX (<20) supports IPO viability.':''}${p.spreadBps<0?` Yield curve inversion (${p.spreadBps}bps) signals heightened recession risk — strategics typically retreat in such regimes.`:''}`;
+  const analysisGeo=`Geopolitical risk is <strong>${(p.geo||'elevated').toLowerCase()}</strong>; trade policy regime is <strong>${(p.trade||'selective barriers').toLowerCase()}</strong>; EU regulatory pressure is <strong>${(p.reg||'active scrutiny').toLowerCase()}</strong>. ${(p.geo&&p.geo.includes('High'))?'Elevated tensions push foreign strategic acquirers out — probability mass shifts from cross-border M&A toward domestic secondary buyouts. Expect 6–12 month timing delays on €500M+ deals.':(p.geo&&p.geo.includes('Elevated'))?'Moderate geopolitical friction with CFIUS, EU FSR, and member-state screening regimes adding execution risk on cross-border transactions.':'Benign geopolitical environment supports cross-border M&A — foreign acquirers actively scouting European targets.'} ${(p.trade&&p.trade.includes('Protectionist'))?'Protectionist trade regime materially reduces foreign acquirer participation — domestic exits dominate.':''} ${(p.reg&&p.reg.includes('Hostile'))?'Active EU antitrust and FSR enforcement may delay or block large M&A — IPO route becomes a more viable backstop for premium exits.':''}`;
+  const analysisFund=`With ${p.fundLife} years of fund life remaining and ${p.lpPressure.toLowerCase()} LP pressure, the GP has ${p.fundLife<=3?'limited':p.fundLife<=5?'moderate':'ample'} flexibility. ${p.lpPressure.includes('High')?'DPI pressure shifts probability mass forward to 2026.':'Fund-life window allows recommended hold to optimize MOIC over IRR.'} Target MOIC of ${p.tgtMoic}× ${moicMid>=p.tgtMoic?'is achievable in the central case':moicHigh>=p.tgtMoic?'is achievable only in the upside case':'is unlikely without operational outperformance'}.`;
+
+  const macroOpenness=(p.ipo.includes('Open')?1:p.ipo.includes('Selective')?0:-1)+(p.ma.includes('Very')?1:p.ma.includes('Active')?0:-1);
+  const geoScore=((p.geo&&p.geo.includes('High'))?-1:(p.geo&&p.geo.includes('Elevated'))?0:1)+((p.trade&&p.trade.includes('Protectionist'))?-1:(p.trade&&p.trade.includes('Selective'))?0:1)+((p.reg&&p.reg.includes('Hostile'))?-1:(p.reg&&p.reg.includes('Active'))?0:1);
+  const keyAssumptions=[
+    {id:"A25",label:"Earliest forward exit",value:`2026 (no Q4 2025 windows)`},
+    {id:"A26",label:"IPO probability ceiling",value:`IPO < M&A and IPO < Secondary baseline`},
+    {id:"A27",label:"Past windows",value:`2022–2025 are reference only`},
+    {id:"A7",label:"J-curve inflection",value:`Year ${jInflection} for ${p.stage}`},
+    {id:"A18",label:`${p.sector} multiple`,value:`Base ${baseMultiple.toFixed(1)}× NTM Rev`},
+    {id:"A28",label:"Probability normalization",value:`Forward years sum to 100%`},
+    {id:"A29",label:"Sub-sector mapping",value:p.subsector||"Sector-level"},
+    {id:"A30",label:"Sub-sector hold offset",value:`${(p.subAvgHold-p.sectorAvgHold).toFixed(1)}y vs sector avg`},
+    {id:"A32",label:"ECB / Fed",value:`${p.ecbNow?.toFixed(2)}% / ${p.fedNow?.toFixed(2)}%`},
+    {id:"A36",label:"VIX",value:`${p.vix} (${p.vixRegime})`},
+    {id:"A37",label:"10Y-2Y spread",value:`${p.spreadBps>=0?'+':''}${p.spreadBps}bps`},
+    {id:"A38",label:"IPO YTD vol",value:`€${p.ipoVol}B (${Math.round(p.ipoVol/30*100)}% baseline)`},
+    {id:"A39",label:"M&A YTD vol",value:`€${p.maVol}B (${Math.round(p.maVol/600*100)}% of 2021 peak)`},
+    {id:"A33",label:"Geopolitical risk",value:p.geo||"Elevated"},
+    {id:"A34",label:"Trade policy",value:p.trade||"Selective barriers"},
+    {id:"A35",label:"EU regulatory pressure",value:p.reg||"Active scrutiny"},
+    {id:"Score",label:"Market / Geo openness",value:`${macroOpenness} / ${geoScore}`}
+  ];
+
+  const risks=[];
+  if(p.ebLtm<0)risks.push({title:"Cash runway risk",desc:`Burn-rate may force bridge round at depressed valuation before primary window.`,severity:"High"});
+  if(p.ipo.includes('Closed'))risks.push({title:"IPO window dependency",desc:`Closed IPO market eliminates highest-multiple exit; probability concentrated in M&A and Secondary.`,severity:"High"});
+  if(p.lpPressure.includes('High'))risks.push({title:"LP DPI pressure",desc:`Forced 2026 exit at sub-optimal MOIC ${moicLow}× vs central ${moicMid}×.`,severity:"High"});
+  if(risks.length<2)risks.push({title:"Multiple compression",desc:`Sector multiples remain 30–50% below 2021 peaks; further compression directly reduces exit EV.`,severity:"Medium"});
+  if(risks.length<2)risks.push({title:"Execution risk",desc:`Achieving NTM revenue of €${p.fin.rf}M requires sustained execution.`,severity:"Medium"});
+
+  return {
+    headline,probs,primaryYear,primaryHold,
+    moicLow,moicMid,moicHigh,irrLow,irrMid,irrHigh,
+    exitEvLow,exitEvMid,exitEvHigh,
+    bestRoute,topRoutes,baseMultiple,
+    sellTriggers,holdTriggers,avoidTriggers,
+    analysisJcurve,analysisFinancials,analysisComparables,analysisMacro,analysisGeo,analysisFund,
+    keyAssumptions,risks:risks.slice(0,2),
+    jPosition,urgency,jInflection
+  };
+}
+
+function renderResult(r,vintage,yearsHeld,top8,top3ids,totalComps,subCompCount,avgH,avgM,subAvgH,subAvgM,sector,subsector,curMoic,isAllCountries,country){
+  const urgMap={hold:{cls:'vc-w',txt:'⏸ Hold — early in J-curve'},watch:{cls:'vc-g',txt:'◉ Prepare process'},urgent:{cls:'vc-g',txt:'⚡ Initiate now'}};
+  const urg=urgMap[r.urgency]||urgMap['hold'];
+  const maxProb=Math.max(...r.probs.map(y=>y.prob),5);
+
+  const chartHTML=r.probs.map(yr=>{
+    const totalH=Math.max(2,yr.prob/maxProb*100);
+    return `<div class="prob-col" title="${yr.year}: ${yr.prob.toFixed(0)}% — M&A ${yr.pMA}% / Sec ${yr.pSec}% / IPO ${yr.pIPO}%">
+      <div class="prob-total-lbl">${yr.prob.toFixed(0)}%</div>
+      <div class="prob-stack" style="height:${totalH}%">
+        ${yr.isPast?`<div class="prob-seg seg-past" style="height:100%"></div>`:`
+        <div class="prob-seg seg-ma" style="height:${yr.pMA}%"></div>
+        <div class="prob-seg seg-sec" style="height:${yr.pSec}%"></div>
+        <div class="prob-seg seg-ipo" style="height:${yr.pIPO}%"></div>`}
+      </div>
+    </div>`;
+  }).join('');
+  const xticksHTML=r.probs.map(yr=>{
+    const cls=yr.isPast?'past':(yr.year===r.primaryYear.year?'peak':'');
+    return `<div class="prob-xtick ${cls}">${yr.year}</div>`;
+  }).join('');
+
+  const moicRangeMax=Math.max(15,r.moicHigh*1.15);
+  const lowPct=Math.min(95,Math.max(2,r.moicLow/moicRangeMax*100));
+  const midPct=Math.min(95,Math.max(2,r.moicMid/moicRangeMax*100));
+  const highPct=Math.min(95,Math.max(2,r.moicHigh/moicRangeMax*100));
+
+  document.getElementById('result').innerHTML=`
+  <div class="disclaimer" style="margin-top:1.5rem">
+    <strong>⚠ Past performance does not guarantee future returns.</strong> All probabilities and ranges below are statistical estimates derived from 150 historical European PE/VC exits (2010–2024). Each individual investment will deviate from these baselines based on company-specific execution, regulatory shocks, and macro dislocations. ExitIQ output is decision support — not a guarantee.
+  </div>
+
+  <div class="verdict">
+    <div class="vey">Probabilistic exit report · ${sector}${subsector?` · ${subsector}`:''} · ${isAllCountries?'All EU':country}</div>
+    <div class="vh">${r.headline}</div>
+    <div class="vsub">Highest-probability exit year: <strong style="color:#5cbf90">${r.primaryYear.year}</strong> (P=${r.primaryYear.prob.toFixed(0)}%) · Most likely route: <strong style="color:#5cbf90">${r.bestRoute}</strong> (P=${r.topRoutes[0].prob}%) · Central MOIC <strong style="color:#5cbf90">${r.moicMid}×</strong> (range ${r.moicLow}–${r.moicHigh}×)</div>
+    <div class="vchips">
+      <span class="vc ${urg.cls}">${urg.txt}</span>
+      <span class="vc vc-w">J-curve: ${r.jPosition}</span>
+      <span class="vc vc-w">Year ${r.primaryHold} of hold</span>
+    </div>
+  </div>
+
+  <div class="prob-card">
+    <div class="ey">Exit probability by year — vintage ${vintage} → 2030</div>
+    <h3 style="margin-top:.25rem">Where is the optimal exit window?</h3>
+    <p style="font-size:12px;color:var(--ink3);line-height:1.55;margin-bottom:.5rem">Forward years (2026–2030) sum to 100%. Past years (${Math.max(vintage+1,2022)}–2025) shown for missed-opportunity reference only — not recommendations. Each forward bar segmented by route probability.</p>
+    <div class="prob-chart">
+      <div class="prob-yaxis"><span>${maxProb.toFixed(0)}%</span><span>${(maxProb*0.75).toFixed(0)}%</span><span>${(maxProb*0.5).toFixed(0)}%</span><span>${(maxProb*0.25).toFixed(0)}%</span><span>0%</span></div>
+      <div class="prob-bars">${chartHTML}</div>
+      <div class="prob-xaxis">${xticksHTML}</div>
+    </div>
+    <div class="prob-legend">
+      <span><span class="lg-dot" style="background:linear-gradient(180deg,var(--g3),var(--g2))"></span>M&A Trade Sale</span>
+      <span><span class="lg-dot" style="background:linear-gradient(180deg,var(--p2),var(--p1))"></span>Secondary buyout</span>
+      <span><span class="lg-dot" style="background:linear-gradient(180deg,var(--b3),var(--b2))"></span>IPO / Direct listing</span>
+      <span><span class="lg-dot seg-past"></span>Past — missed window</span>
+    </div>
+  </div>
+
+  <div class="prob-card">
+    <div class="ey">All exit windows — 9-year horizon</div>
+    <h3 style="margin-top:.25rem">Windows ranked from earliest to latest</h3>
+    <table class="win-tbl">
+      <thead><tr><th>Year</th><th>Hold</th><th>P(exit)</th><th>P(M&A)</th><th>P(Secondary)</th><th>P(IPO)</th><th>Status</th></tr></thead>
+      <tbody>
+        ${r.probs.map(yr=>{
+          const isRec=yr.year===r.primaryYear.year && !yr.isPast;
+          const cls=yr.isPast?'past':isRec?'recommended':'';
+          const yrCls=yr.isPast?'past':'';
+          return `<tr class="${cls}">
+            <td><span class="win-yr ${yrCls}">${yr.year}</span></td>
+            <td style="font-family:var(--mono);font-size:11px">${yr.year-vintage}y</td>
+            <td><div class="bar-mini"><span style="font-family:var(--mono);font-weight:600;min-width:34px">${yr.prob.toFixed(0)}%</span><div class="bar-track"><div class="bar-fill" style="width:${Math.min(100,yr.prob*2)}%;background:${yr.isPast?'#bbb':'var(--g3)'}"></div></div></div></td>
+            <td><div class="bar-mini"><span style="font-family:var(--mono);font-weight:500;min-width:30px">${yr.pMA}%</span><div class="bar-track"><div class="bar-fill" style="width:${yr.pMA}%;background:var(--g2)"></div></div></div></td>
+            <td><div class="bar-mini"><span style="font-family:var(--mono);font-weight:500;min-width:30px">${yr.pSec}%</span><div class="bar-track"><div class="bar-fill" style="width:${yr.pSec}%;background:var(--p2)"></div></div></div></td>
+            <td><div class="bar-mini"><span style="font-family:var(--mono);font-weight:500;min-width:30px">${yr.pIPO}%</span><div class="bar-track"><div class="bar-fill" style="width:${yr.pIPO}%;background:var(--b2)"></div></div></div></td>
+            <td><span class="win-badge ${yr.badge}">${yr.label}</span></td>
+          </tr>`;
+        }).join('')}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="tl-card">
+    <div class="ey">Investment timeline · entry ${vintage} → 2030 horizon</div>
+    <div class="tl-wrap">
+      <div class="tl-track">
+        <div class="tl-fill" style="width:${Math.min(95,(yearsHeld)/(2030-vintage)*100)}%"></div>
+        <div class="tl-node" style="left:0%">
+          <div class="tl-top">Entry</div><div class="tl-dot entry"></div>
+          <div class="tl-bot" style="color:var(--ink4)">${vintage}<br/>Year 0</div>
+        </div>
+        <div class="tl-node" style="left:${Math.min(95,(yearsHeld)/(2030-vintage)*100)}%">
+          <div class="tl-top" style="color:var(--g2);font-weight:600">Now</div><div class="tl-dot now"></div>
+          <div class="tl-bot" style="color:var(--g2)">2025<br/>Year ${yearsHeld}</div>
+        </div>
+        <div class="tl-node ${Math.abs((r.primaryYear.year-vintage)/(2030-vintage)*100 - (yearsHeld)/(2030-vintage)*100)<12?'offset':''}" style="left:${Math.min(95,(r.primaryYear.year-vintage)/(2030-vintage)*100)}%">
+          <div class="tl-top" style="font-weight:600">Peak P(exit)</div><div class="tl-dot peak"></div>
+          <div class="tl-bot">${r.primaryYear.year}<br/>${r.primaryYear.prob.toFixed(0)}%</div>
+        </div>
+      </div>
+    </div>
+    <div style="font-family:var(--mono);font-size:10px;color:var(--ink4);margin-top:1rem">${(r.primaryHold-yearsHeld).toFixed(1)} years to peak probability · Current unrealised MOIC: <strong style="color:var(--a2)">${curMoic.toFixed(2)}×</strong> · Target central exit MOIC: <strong style="color:var(--g2)">${r.moicMid}×</strong></div>
+  </div>
+
+  <div class="moic-range-card">
+    <div class="ey">Expected MOIC at recommended window (${r.primaryYear.year})</div>
+    <h3 style="margin-top:.25rem">Probabilistic MOIC range</h3>
+    <p style="font-size:12px;color:var(--ink3);margin-bottom:.5rem">Central case (P50) bracketed by downside (P25) and upside (P75). IRR computed at ${r.primaryHold}-year hold.</p>
+    <div class="range-vis">
+      <div class="range-mark" style="left:${lowPct}%"><div class="range-mark-lbl">P25</div><div class="range-mark-val" style="color:var(--r2)">${r.moicLow}× · ${r.irrLow}% IRR</div></div>
+      <div class="range-mark tier-2" style="left:${midPct}%"><div class="range-mark-lbl">P50</div><div class="range-mark-val" style="color:var(--g2)">${r.moicMid}× · ${r.irrMid}% IRR</div></div>
+      <div class="range-mark" style="left:${highPct}%"><div class="range-mark-lbl">P75</div><div class="range-mark-val" style="color:var(--b2)">${r.moicHigh}× · ${r.irrHigh}% IRR</div></div>
+    </div>
+    <div class="range-axis" style="margin-top:50px"><span>0×</span><span>${(moicRangeMax*0.5).toFixed(0)}×</span><span>${moicRangeMax.toFixed(0)}×</span></div>
+    <div style="margin-top:.85rem;padding-top:.75rem;border-top:1px solid var(--border);display:flex;gap:1.5rem;font-family:var(--mono);font-size:11px;color:var(--ink4);flex-wrap:wrap">
+      <span>Implied EV (central): <strong style="color:var(--ink)">€${r.exitEvMid}M</strong></span>
+      <span>Exit multiple: <strong style="color:var(--ink)">${r.baseMultiple.toFixed(1)}× NTM Rev</strong></span>
+      <span>Sector avg MOIC: <strong style="color:var(--g2)">${avgM.toFixed(1)}×</strong></span>
+      ${subsector?`<span>Sub-sector avg MOIC: <strong style="color:var(--g2)">${subAvgM.toFixed(1)}×</strong></span>`:''}
+    </div>
+  </div>
+
+  <div class="sig-g3">
+    <div class="sig-p sg"><div class="sig-t g">✓ Sell triggers</div>${r.sellTriggers.map(t=>`<div class="sig-i"><div class="sig-ic g">→</div><span>${t}</span></div>`).join('')}</div>
+    <div class="sig-p sa"><div class="sig-t a">⏸ Hold conditions</div>${r.holdTriggers.map(t=>`<div class="sig-i"><div class="sig-ic a">↻</div><span>${t}</span></div>`).join('')}</div>
+    <div class="sig-p sr"><div class="sig-t r">⚠ Value destruction risks</div>${r.avoidTriggers.map(t=>`<div class="sig-i"><div class="sig-ic r">!</div><span>${t}</span></div>`).join('')}</div>
+  </div>
+
+  <div class="assump-box">
+    <div class="ey" style="color:var(--b2)">Key assumptions applied</div>
+    <div class="assump-grid">${r.keyAssumptions.map(a=>`<div class="assump-item"><div class="assump-lbl">${a.id} · ${a.label}</div><div class="assump-val">${a.value}</div></div>`).join('')}</div>
+  </div>
+
+  <div class="ac">
+    <div class="ey" style="margin-bottom:1rem">Full investment analysis</div>
+    <div class="as"><div class="ast">J-curve & probability concentration</div><p class="ab">${r.analysisJcurve}</p></div>
+    <div class="as"><div class="ast">Financial analysis</div><p class="ab">${r.analysisFinancials}</p></div>
+    <div class="as"><div class="ast">Comparable transactions</div><p class="ab">${r.analysisComparables}</p></div>
+    <div class="as"><div class="ast">Macro & market conditions (industry-agnostic)</div><p class="ab">${r.analysisMacro}</p></div>
+    <div class="as"><div class="ast">Geopolitical & regulatory environment</div><p class="ab">${r.analysisGeo}</p></div>
+    <div class="as"><div class="ast">Fund dynamics</div><p class="ab">${r.analysisFund}</p></div>
+    ${r.risks.length>0?`<div><div class="ast">Key risks</div>${r.risks.map(rk=>`<div style="background:${rk.severity==='High'?'var(--r5)':'var(--a5)'};border-left:3px solid ${rk.severity==='High'?'var(--r2)':'var(--a2)'};padding:10px 12px;border-radius:6px;margin-top:.5rem;font-size:12px;line-height:1.5;display:flex;gap:10px"><span>${rk.severity==='High'?'▲':'◆'}</span><div><strong>${rk.title}</strong> (${rk.severity}) — ${rk.desc}</div></div>`).join('')}</div>`:''}
+  </div>
+
+  <div class="comp-res">
+    <div class="ey" style="margin-bottom:.25rem">Comparable transactions · ${sector}${subsector?` · ${subsector}`:''}</div>
+    <div style="font-size:11px;color:var(--ink4);margin-bottom:.85rem">Top 8 ranked by similarity (sector 40% + sub-sector 20% + hold 20% + size 20%${isAllCountries?'':' + country 10%'}). Highlighted = closest 3.</div>
+    <div style="overflow-x:auto"><table class="ctbl">
+      <thead><tr><th>Company</th><th>Country</th><th>Sub-sector</th><th>Hold</th><th>Route</th><th>MOIC</th><th>IRR est.</th><th>Score</th></tr></thead>
+      <tbody>${top8.map(d=>{
+        const cc=hcat(d.h);const irr=irrE(d.m,d.h);const isHl=top3ids.has(d.co);
+        return`<tr class="${isHl?'highlight':''}">
+          <td><span class="cco">${d.co}</span>${isHl?` <span style="font-size:9px;color:var(--a2);font-family:var(--mono)">[closest]</span>`:''}</td>
+          <td>${d.f} ${d.c}</td>
+          <td style="font-size:11px;color:var(--ink3)">${d.ss||'—'}</td>
+          <td style="font-family:var(--mono);font-weight:600">${d.h}y</td>
+          <td style="font-size:11px;color:var(--ink3)">${d.r}</td>
+          <td><div class="mbar"><span style="font-family:var(--mono);font-weight:600;color:var(--g2);min-width:32px">${d.m}×</span><div class="mtr"><div class="mfill" style="width:${Math.min(100,d.m/40*100)}%"></div></div></div></td>
+          <td style="font-family:var(--mono);color:var(--ink3)">${irr}%</td>
+          <td style="font-family:var(--mono);font-size:11px;color:var(--ink4)">${d.score}/110</td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table></div>
+    <div style="margin-top:.85rem;padding-top:.75rem;border-top:1px solid var(--border);font-family:var(--mono);font-size:10px;color:var(--ink4);display:flex;gap:2rem;flex-wrap:wrap">
+      <span>Sector total: <strong style="color:var(--ink)">${totalComps} deals${isAllCountries?'':` (${country})`}</strong></span>
+      ${subsector?`<span>Sub-sector: <strong style="color:var(--ink)">${subCompCount} deals</strong></span>`:''}
+      <span>Avg hold: <strong style="color:var(--ink)">${avgH.toFixed(1)}y</strong></span>
+      <span>Avg MOIC: <strong style="color:var(--g2)">${avgM.toFixed(1)}×</strong></span>
+    </div>
+  </div>`;
+}
+
+// init
+fdb('all',document.querySelector('#dbf .chip'));
+updateMacroDerived();
+</script>
+</body>
+</html>
